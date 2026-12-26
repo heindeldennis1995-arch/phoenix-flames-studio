@@ -50,20 +50,26 @@ summary{font-weight:600;color:#ffe1bb}footer h2{font-size:16px;margin:0}footer h
 <path fill="url(#fire)" d="M166 135Q169 115 159 88Q154 71 170 58Q177 52 159 45Q180 47 185 56L196 64Q173 58 173 73Q185 97 166 135M157 109Q135 126 115 119Q134 134 155 119Q171 134 141 153Q172 144 157 109M180 104Q191 124 220 119Q207 129 184 121Q196 144 168 160Q186 133 180 104"/>
 <path d="M170 14L173 25L183 28L173 31L170 42L167 31L157 28L167 25Z" fill="#ffdb91"/></svg></div>
 <div id="intro"><h1>Unser Feuer.<br><em>Dein Blick.</em></h1><p>Welcher Moment ist dir geblieben? Zeig uns den Abend aus deiner Perspektive.</p></div>
-<div id="thanks" hidden tabindex="-1"><h2>Danke für deinen Blick aufs Feuer!</h2><p>Auf der Bühne sehen wir nie, was du siehst. Jetzt können wir diesen Moment mit dir noch einmal erleben.</p><b id="receipt"></b><small>Bewahre die Clipnummer für Rückfragen auf. Dein Video ist privat eingegangen.</small><button class="primary" id="again">Weiteres Video auswählen</button></div>
+<div id="thanks" hidden tabindex="-1"><h2>Danke für deinen Blick aufs Feuer!</h2><p>Auf der Bühne sehen wir nie, was du siehst. Jetzt können wir diesen Moment mit dir noch einmal erleben.</p><b id="receipt"></b><small>Bewahre die Clipnummer für Rückfragen auf. Dein Video ist mit Nutzungsfreigabe eingegangen. Es wird nicht automatisch veröffentlicht.</small><button class="primary" id="again">Weiteres Video auswählen</button></div>
 <article id="panel"><b id="count">Verbindung wird geprüft …</b>
 <label id="choose">＋ Video auswählen<small>MP4, MOV oder WebM · max. 45 MB</small>
 <input id="clip" type="file" accept="video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm"></label>
 <video id="preview" hidden muted controls playsinline preload="metadata" aria-label="Lokale Videovorschau"></video><small id="picked"></small>
-<label class="rule"><input id="ok" type="checkbox">Ich darf Bild und Ton weitergeben. Alle erkennbaren Personen sind volljährig und haben zugestimmt.</label>
-<label class="rule"><input id="consent" type="checkbox">Phoenix Flames darf meinen Clip für die interne Sichtung speichern und ansehen. Ich kann jederzeit widerrufen. Keine Freigabe für Social Media.</label>
+<h3>Dein Clip für Phoenix Flames</h3>
+<p>Wir möchten Einsendungen für Reels, Showreels und Werbung nutzen. Bitte sende nur Clips, die du dafür freigeben möchtest. Du behältst deine Rechte.</p>
+<details id="scope"><summary>Genauer Umfang · PF-2026-12-26-R1</summary><p>Phoenix Flames darf das Video im Original und in Ausschnitten herunterladen, archivieren, kopieren, schneiden, das Format und die Farben ändern, es mit anderen Aufnahmen, Text, Effekten und rechtmäßig verwendeter Musik kombinieren und die so bearbeiteten Fassungen nutzen. Erlaubt sind die öffentliche Wiedergabe, Vorführung, Verbreitung und Online-Bereitstellung für die Öffentlichkeitsarbeit und kommerzielle Eigenwerbung von Phoenix Flames. Dazu gehören die Website, Instagram, TikTok, YouTube, Showreels, bezahlte Anzeigen, Präsentationen und Kundenakquise. Phoenix Flames darf den eingesetzten Plattformen die für diese Veröffentlichungen erforderlichen Rechte einräumen. Kein eigenständiger Weiterverkauf des Rohmaterials. Die Rechte der Urheber bleiben bestehen. Für die Einsendung ist kein Honorar vereinbart. Zwingende gesetzliche Ansprüche bleiben unberührt.</p></details>
+<label class="rule"><input id="ok" type="checkbox" required>Ich bin volljährig und darf diese Rechte an Bild und Ton einräumen. Alle weiteren erkennbaren Personen sind volljährig und mit der Übermittlung und den beschriebenen Nutzungen einschließlich Werbung einverstanden.</label>
+<label class="rule"><input id="grant" type="checkbox" required>Ich räume Phoenix Flames ein einfaches, weltweites, zeitlich unbefristetes Nutzungsrecht für die hier genannten Zwecke ein, einschließlich Bearbeitung, Veröffentlichung, Social Media und kommerzieller Werbung für Phoenix Flames.</label>
+<label class="rule"><input id="consent" type="checkbox" required>Ich willige in die Verarbeitung meiner Daten für Empfang, Sichtung und Verwaltung der Freigabe ein. Ich kann diese Einwilligung jederzeit für die Zukunft widerrufen.</label>
+<label class="rule"><input id="personal" type="checkbox">Optional · Bin ich selbst erkennbar, darf Phoenix Flames mein Bild und meine Stimme für die hier beschriebenen öffentlichen und kommerziellen Zwecke einschließlich Werbung nutzen. Diese Einwilligung kann ich jederzeit für die Zukunft widerrufen.</label>
+<small>Ohne die optionale Zustimmung darfst du weiterhin hochladen. Für öffentliche Nutzung machen wir dich dann unkenntlich oder holen eine gesonderte Freigabe ein.</small>
 <button id="legalBtn">Datenschutz &amp; Uploadregeln lesen</button>
 <div id="meter" hidden><progress id="bar" max="100" value="0"></progress><b id="percent"></b><small id="step" role="status"></small></div>
-<button class="primary" id="send" disabled>Mein Video senden ↑</button><small>Bis 27.12.2026 um 06:00 Uhr (Berlin). Lass diese Seite beim Senden geöffnet. Bei einer Unterbrechung kannst du dasselbe Video erneut auswählen und fortfahren.</small></article>
+<button class="primary" id="send" disabled>Freigeben und senden ↑</button><small>Bis 27.12.2026 um 06:00 Uhr (Berlin). Lass diese Seite beim Senden geöffnet. Bei einer Unterbrechung kannst du dasselbe Video erneut auswählen und fortfahren.</small></article>
 <details><summary>QR-Code zum Scannen anzeigen</summary><div id="qr"></div><button id="copy">Gastlink kopieren</button></details>
 </section>
 <section id="admin" hidden><h1>Posteingang</h1><form id="login"><p>Mit deinem Studio-Konto anmelden</p><input type="email" placeholder="E-Mail" id="mail" autocomplete="username" required><input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" required><button class="primary">Anmelden</button></form>
-<div id="box" hidden><p>Die Upload-Zustimmung gilt nur für die interne Sichtung. Kläre die Rechte vor jeder Weitergabe separat. Lösche die Dateien nach der Sichtung einschließlich abgebrochener Uploads.</p><button id="reload">Aktualisieren</button><div id="list"></div><button id="stop">Annahme endgültig beenden</button><button onclick="location.reload()">Abmelden</button></div></section>
+<div id="box" hidden><p>Vor jeder Veröffentlichung Personen, Musik, Namensnennung und mögliche Widerrufe prüfen. Die Bestätigung stammt von einem Gast ohne Identitätsprüfung. Lade den Nachweis zusammen mit dem Video herunter. Lösche die Testkopien nach der Sichtung.</p><button id="reload">Aktualisieren</button><div id="list"></div><button id="stop">Annahme endgültig beenden</button><button onclick="location.reload()">Abmelden</button></div></section>
 <section id="download" hidden><h1>Dein Video</h1><p>Der Link gilt eine Stunde ab Erstellung. Auch ein abgebrochener Download verbraucht die Freigabe.</p><button class="primary" id="get">Einmal herunterladen ↓</button></section>
 <footer id="legal"><h2>Kontakt &amp; Rechtliches</h2>
 <p>Feuerabend · 26. Dezember 2026<br>Kontakt für Fragen, Widerruf und Löschung über Instagram <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/1phoenixflames9/">@1phoenixflames9</a>.</p>
@@ -71,21 +77,23 @@ summary{font-weight:600;color:#ffe1bb}footer h2{font-size:16px;margin:0}footer h
 <details id="policy"><summary>Datenschutz beim Videotransfer</summary>
 <h3>Was passiert mit deinem Video?</h3>
 <p>Du entscheidest freiwillig, ob du ein Video sendest. Die Vorschau läuft auf deinem Gerät. Erst beim Senden wird die Originaldatei mit Bild, Ton und möglicherweise enthaltenen Angaben wie Aufnahmezeit und Standort übertragen. Hinzu kommen Uploadzeit, Dateigröße, Clipnummer und technische Kennungen. Für Gäste ist kein Konto nötig.</p>
-<p>Wir empfangen, speichern und sichten den Clip intern für die Nachbesprechung des Feuerabends. Soweit er personenbezogene Daten von dir enthält, beruht das auf deiner Einwilligung nach Art. 6 Abs. 1 Buchst. a DSGVO. Ohne Einwilligung ist kein Upload möglich. Du kannst sie jederzeit für die Zukunft widerrufen. Die bisherige Verarbeitung bleibt davon unberührt.</p>
-<h3>Wer hat Zugriff?</h3>
-<p>Dennis verwaltet den privaten Posteingang. Andere Gäste sehen deine Aufnahme nicht. Dennis kann technisch einen Einmal-Link anlegen. Eine Weitergabe an Außenstehende oder Veröffentlichung ist von deiner Zustimmung hier nicht gedeckt und muss zuvor gesondert geklärt werden. Wer einen Download-Link hat, kann ihn innerhalb einer Stunde einmal nutzen. Bereits heruntergeladene Kopien bleiben auch nach Ablauf bestehen.</p>
+<p>Wir verarbeiten Einsendungen für die Sichtung und Auswahl von Material für die Öffentlichkeitsarbeit und Eigenwerbung von Phoenix Flames. Die Nutzungsrechte am Video und die Einwilligungen zu personenbezogenen Daten sind getrennt. Empfang und Sichtung personenbezogener Daten der einsendenden Person sowie die optionale Verwendung ihres Bildes und ihrer Stimme beruhen auf Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Ohne Zustimmung zum Empfang und ohne die Nutzungsfreigabe ist eine Einsendung über dieses Formular nicht möglich. Die Einwilligung zur eigenen erkennbaren Darstellung ist freiwillig.</p>
+<p>Du kannst Einwilligungen jederzeit mit Wirkung für die Zukunft über den oben genannten Kontakt widerrufen. Nenne möglichst die Clipnummer. Das berührt die Rechtmäßigkeit der bisherigen Verarbeitung nicht. Die urheberrechtliche Lizenz ersetzt keine notwendige Einwilligung. Wir prüfen vor jeder Nutzung auch die Rechte weiterer Personen.</p>
+<h3>Wer kann das Video sehen?</h3>
+<p>Dennis verwaltet den privaten Eingang. Andere Gäste können dort keine Videos ansehen. Für Schnitt, Präsentationen, Kundenakquise und Veröffentlichungen können freigegebene Inhalte an das Phoenix-Flames-Team, beauftragte Bearbeiter, potenzielle Kunden und die genannten Plattformen gelangen. Bei öffentlichen Beiträgen und Werbung sind die Inhalte weltweit sichtbar. Dritte können Kopien anfertigen, die wir nicht vollständig zurückholen können. Download-Links sind einmalig für eine Stunde nutzbar.</p>
 <h3>Technik und Dienstleister</h3>
 <p>GitHub Pages stellt die Seite bereit. Supabase verarbeitet den Transfer und speichert die Videodateien in der Projektregion Frankfurt am Main. Beim Aufruf und der Übertragung können IP-Adresse, Browserdaten, Zugriffszeit, technische Kennungen und Fehlerprotokolle anfallen. Wir nutzen diese Daten für den Betrieb, zur Fehlerbehebung und zum Schutz vor Missbrauch (Art. 6 Abs. 1 Buchst. f DSGVO). Beim Studio-Login verarbeitet Supabase außerdem die Anmeldedaten für die Zugangskontrolle.</p>
 <p>Die Anbieter können Daten auch außerhalb des EWR, insbesondere in den USA, verarbeiten. Angaben zu ihren Speicherfristen und Übermittlungsgarantien findest du bei <a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> und <a target="_blank" rel="noopener noreferrer" href="https://supabase.com/privacy">Supabase</a>. Die Region Frankfurt bezieht sich auf den Projektspeicher.</p>
 <p>Für die Wiederaufnahme nutzt diese Seite im aktuellen Tab den Sitzungsspeicher deines Browsers (Dateiprüfwert, zufällige Kennung und Fortschritt, § 25 Abs. 2 Nr. 2 TDDDG). Er wird üblicherweise beim Schließen des Tabs geleert. Die Seite bindet keine Werbetracker ein. Bei externen Links gelten ab dem Öffnen die Regeln des jeweiligen Anbieters.</p>
 <h3>Wann wird gelöscht?</h3>
-<p>Die Uploadphase endet am 27.12.2026 um 06:00 Uhr deutscher Zeit. Danach sind keine neuen Einsendungen möglich. Wir löschen die Testvideos und unvollständigen Übertragungen nach Abschluss der Sichtung manuell. Dafür steht noch kein festes Datum fest. Das Ende der Uploadphase löst keine automatische Löschung aus.</p>
+<p>Die Annahme endet am 27.12.2026 um 06:00 Uhr deutscher Zeit. Wir löschen die Testkopien im Eingang und unvollständige Übertragungen nach der Sichtung manuell. Ausgewählte Downloads und Bearbeitungen können für die genannten Zwecke im Archiv bleiben, solange sie dafür erforderlich sind und die rechtlichen Voraussetzungen vorliegen. Die Laufzeit der Lizenz allein rechtfertigt keine unbegrenzte Speicherung personenbezogener Daten.</p>
+<p>Wir speichern Clip-ID, Zeitpunkt, Wortlaut, Version und deine Auswahl als Nachweis der Freigabe. Der Nachweis bleibt während der Nutzung und danach nur soweit zur Erfüllung von Nachweispflichten oder zur Klärung von Rechtsansprüchen erforderlich gespeichert (Art. 6 Abs. 1 Buchst. c in Verbindung mit Art. 7 Abs. 1 und Art. 6 Abs. 1 Buchst. f DSGVO). Die Angaben werden nicht öffentlich angezeigt.</p>
 <h3>Deine Rechte und Kontakt für gefilmte Personen</h3>
 <p>Auch wenn dich jemand anderes gefilmt hat, kannst du dich direkt an uns wenden. Die Aufnahme stammt dann von einem Gast des Abends. Nenne möglichst die Clipnummer oder beschreibe den Zeitpunkt und die Szene. Sende keine sensiblen Daten über Instagram.</p>
 <p>Je nach Voraussetzung hast du Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragbarkeit. </p><p><strong>Widerspruch:</strong> Bei einer Verarbeitung aufgrund berechtigter Interessen kannst du aus Gründen deiner besonderen Situation widersprechen. Es findet keine automatisierte Entscheidung oder Profilbildung durch uns statt. Du kannst dich bei einer Datenschutzaufsicht beschweren, etwa beim <a target="_blank" rel="noopener noreferrer" href="https://www.lda.bayern.de/de/beschwerde.html">Bayerischen Landesamt für Datenschutzaufsicht</a>.</p></details>
 <details id="rights"><summary>Uploadregeln, Bildrechte &amp; Musik</summary>
-<p>Bitte sende nur eigene Aufnahmen oder Material, für das du die nötigen Rechte hast. Prüfe auch Musik, Stimmen und erkennbare Personen im Hintergrund. Sende nur Aufnahmen von Erwachsenen, die mit der Aufnahme und dieser privaten Weitergabe einverstanden sind. Lass Minderjährige, private Gespräche und sensible Szenen aus dem Clip heraus.</p>
-<p>Du behältst deine Rechte. Du erlaubst Phoenix Flames unentgeltlich und nicht exklusiv die für den Empfang, die Speicherung und die interne Sichtung nötigen Kopien. Das ist keine Freigabe für Instagram, Werbung, öffentliche Vorführungen oder die Weitergabe an Dritte. Dafür müssen die erforderlichen Rechte gesondert geklärt werden.</p>
+<p>Bitte sende nur eigene oder entsprechend lizenzierte Videos. Prüfe vorab auch Hintergrundmusik, Stimmen und erkennbare Personen. Entferne fremde Musik ohne passende Rechte. Lass Minderjährige, private Gespräche und sensible Szenen aus dem Clip heraus. Bei unklaren Rechten bitte nicht hochladen.</p>
+<p><strong>Nutzungsfreigabe PF-2026-12-26-R1</strong></p><p>Ich räume Phoenix Flames ein einfaches, weltweites, zeitlich unbefristetes Nutzungsrecht für die hier genannten Zwecke ein, einschließlich Bearbeitung, Veröffentlichung, Social Media und kommerzieller Werbung für Phoenix Flames.</p><p>Phoenix Flames darf das Video im Original und in Ausschnitten herunterladen, archivieren, kopieren, schneiden, das Format und die Farben ändern, es mit anderen Aufnahmen, Text, Effekten und rechtmäßig verwendeter Musik kombinieren und die so bearbeiteten Fassungen nutzen. Erlaubt sind die öffentliche Wiedergabe, Vorführung, Verbreitung und Online-Bereitstellung für die Öffentlichkeitsarbeit und kommerzielle Eigenwerbung von Phoenix Flames. Dazu gehören die Website, Instagram, TikTok, YouTube, Showreels, bezahlte Anzeigen, Präsentationen und Kundenakquise. Phoenix Flames darf den eingesetzten Plattformen die für diese Veröffentlichungen erforderlichen Rechte einräumen. Kein eigenständiger Weiterverkauf des Rohmaterials. Die Rechte der Urheber bleiben bestehen. Für die Einsendung ist kein Honorar vereinbart. Zwingende gesetzliche Ansprüche bleiben unberührt.</p>
 <p>Der Gastlink erlaubt Uploads bis zum Ablauf oder bis der Speicher voll ist. Teile ihn nur mit Gästen. Bitte bewahre dein Original selbst auf. Falls ein Upload abbricht, kann bereits Speicher reserviert sein.</p></details></footer>
 </main><script>
 /*! QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase. MIT License.
@@ -101,9 +109,9 @@ async function api(a,body=null,t=ticket){
  return r.headers.has('x-ext')?r:r.json()
 }
 function code(el,url){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createImgTag(8,32,'QR-Code')}
-async function save(a){
+async function save(a,name){
  say('Video wird geladen …')
- const r=await api(a),link=document.createElement('a');link.download='Phoenix-'+Date.now()+'.'+r.headers.get('x-ext');link.href=URL.createObjectURL(await r.blob());link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);say('Download gestartet.')
+ const r=await api(a),link=document.createElement('a');link.download=(name||'Phoenix-'+Date.now())+'.'+r.headers.get('x-ext');link.href=URL.createObjectURL(await r.blob());link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);say('Download gestartet.')
 }
 function btn(p,s,f){const el=document.createElement('button');el.textContent=s;el.onclick=f;p.append(el)}
 async function refresh(){
@@ -111,7 +119,14 @@ async function refresh(){
  $('list').textContent=d.clips.length+' Videos fertig · '+Math.max(0,(d.reserved??d.clips.length)-d.clips.length)+' unvollständig · '+mb(d.remaining??150000000)+' frei · '+(d.stopped?'beendet':'aktiv')
  for(const x of d.clips){
  const p=document.createElement('article');$('list').append(p);p.textContent='Clip '+x.id+' · '+(x.size/1e6).toFixed(2)+' MB · '+new Date(x.date).toLocaleTimeString('de-DE')
- btn(p,'Speichern',()=>save('get&id='+x.id))
+ const proof=x.proof
+ const note=document.createElement('p');p.append(note)
+ note.textContent=proof?'Nutzungsfreigabe · '+proof.terms.version+' · '+new Date(proof.acceptedAt).toLocaleString('de-DE')+' · Eigene Darstellung des Gasts: '+(proof.accepted.personal?'Ja':'Nein – anonymisieren oder separat klären'):'Keine erweiterte Freigabe dokumentiert.'
+ if(proof)btn(p,'Nachweis speichern',()=>{
+ const a=document.createElement('a');a.download=proof.clipId+'-Freigabe.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(proof,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ })
+ btn(p,'Speichern',()=>save('get&id='+x.id,proof?.clipId))
  btn(p,'Einmal-Link erstellen · 1 Stunde',async()=>{
  if(!confirm('Ist die Weitergabe an den vorgesehenen Empfänger gesondert erlaubt?'))return
  const {secret}=await api('share&id='+x.id),url=location.href.split('#')[0]+'#d='+secret
@@ -144,7 +159,7 @@ function celebrate(slot){
  $('msg').textContent=''
  $('panel').hidden=$('intro').hidden=true
  $('thanks').hidden=false
- $('receipt').textContent='26.12.2026　 /　 CLIP '+String(slot).padStart(2,'0')
+ $('receipt').textContent='26.12.2026 · CLIP '+String(slot).padStart(2,'0')+' · R1'
  $('guest').classList.add('won')
  $('thanks').focus({preventScroll:true})
  window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})
@@ -162,7 +177,7 @@ $('again').onclick=()=>{
  $('thanks').hidden=true
  $('intro').hidden=$('panel').hidden=false
  $('meter').hidden=true
- $('send').textContent='Mein Video senden ↑'
+ $('send').textContent='Freigeben und senden ↑'
  $('clip').focus()
 }
 $('legalBtn').onclick=()=>{
@@ -188,13 +203,13 @@ async function statusCheck(){
 $('clip').onchange=()=>{
  const f=$('clip').files[0]
  resetPreview()
- $('ok').checked=$('consent').checked=false
+ $('ok').checked=$('consent').checked=$('grant').checked=$('personal').checked=false
  if(f&&f.size<=45000000){
  const v=$('preview');localURL=URL.createObjectURL(f)
  v.src=localURL;v.hidden=false
  v.onerror=()=>{if(v.hasAttribute('src')){v.hidden=true;$('picked').textContent=f.name+' · Vorschau hier nicht verfügbar.'}}
  }
- $('meter').hidden=true;say('');$('send').textContent='Mein Video senden ↑'
+ $('meter').hidden=true;say('');$('send').textContent='Freigeben und senden ↑'
  $('picked').textContent=f?f.name+' · '+mb(f.size):''
  if(f&&f.size>45000000)say('Das Video ist '+mb(f.size)+' groß. Bitte kürze es auf höchstens 45 MB.')
 }
@@ -203,7 +218,7 @@ let lastKey,lastFile
 async function session(f){
  if(lastFile===f)return lastKey
  const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('')
- const name='pf152-'+hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))
+ const name='pfR1-'+hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))
  let key=hex(crypto.getRandomValues(new Uint8Array(32)))
  try{key=sessionStorage.getItem(name)||key;sessionStorage.setItem(name,key)}catch{}
  lastFile=f;lastKey=key
@@ -214,10 +229,13 @@ $('send').onclick=async()=>{
  const f=$('clip').files[0]
  if(!f||f.size>45000000||f.size<16)return say('Bitte einen Clip mit maximal 45 MB auswählen.')
  if(!$('ok').checked)return say('Bitte bestätige die Weitergabe.')
- if(!$('consent').checked)return say('Für die private Sichtung brauchen wir deine Einwilligung.')
+ if(!$('grant').checked)return say('Bitte bestätige die Nutzungsrechte, wenn du den Clip freigeben möchtest.')
+ if(!$('consent').checked)return say('Bitte bestätige die Verarbeitung für die Einsendung.')
+ const personal=$('personal').checked?'yes':'no'
+ const rightsQuery='&terms=PF-2026-12-26-R1&rights=yes&license=yes&consent=yes&personal='+personal
  $('preview').pause()
  $('guest').classList.add('sending')
- $('consent').disabled=true
+ $('personal').disabled=$('grant').disabled=$('consent').disabled=true
  busy=true;$('send').disabled=$('clip').disabled=$('ok').disabled=true
  $('meter').hidden=false;$('bar').value=0;$('percent').textContent='0 %';$('step').textContent='Datei wird geprüft …'
  $('send').textContent='Wird übertragen …';say('')
@@ -236,11 +254,11 @@ $('send').onclick=async()=>{
  for(let attempt=0;;attempt++){
  $('step').textContent=(attempt?'Neuer Versuch · ':'')+'Abschnitt '+(i+1)+' von '+n+' · '+mb(i*chunk)+' von '+mb(f.size)+' bestätigt'
  try{
- result=await api('part&i='+i+'&size='+f.size+'&key='+key,part)
+ result=await api('part&i='+i+'&size='+f.size+'&key='+key+rightsQuery,part)
  if(!result.ok)throw Error('Bestätigung fehlt.')
  break
  }catch(e){
- if(attempt>=2||/beendet|genug Platz|ungültig|auswählen/i.test(e.message))throw e
+ if(attempt>=2||/Freigabe|beendet|genug Platz|ungültig|auswählen/i.test(e.message))throw e
  await pause(1200*(attempt+1))
  }
  }
@@ -248,17 +266,17 @@ $('send').onclick=async()=>{
  const pct=Math.floor(Math.min((i+1)*chunk,f.size)/f.size*100)
  $('bar').value=pct;$('percent').textContent=pct+' %'
  }
- if(!result.complete)throw Error('Bestätigung fehlt.')
+ if(result.version!=='PF-2026-12-26-R1')throw Error('Freigabe nicht bestätigt. Bitte Seite neu laden.');if(!result.complete)throw Error('Bestätigung fehlt.')
  $('step').textContent=mb(f.size)+' vollständig gespeichert.'
- resetPreview();$('consent').checked=false;celebrate(result.slot)
+ resetPreview();$('consent').checked=$('grant').checked=$('personal').checked=false;celebrate(result.slot)
  $('clip').value='';$('ok').checked=false;$('picked').textContent=''
- $('send').textContent='Weiteres Mein Video senden ↑'
+ $('send').textContent='Weiteres Video auswählen'
  await statusCheck().catch(()=>{$('count').textContent='Übertragung abgeschlossen.'})
  }catch(e){
  $('step').textContent='Übertragung unterbrochen.'
  $('send').textContent='Erneut versuchen'
  say(e.message==='Failed to fetch'?'Verbindung unterbrochen. Bitte erneut versuchen.':e.message)
- }finally{$('guest').classList.remove('sending');$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
+ }finally{$('guest').classList.remove('sending');$('personal').disabled=$('grant').disabled=$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
 }
 if(location.hash.startsWith('#g=')){$('guest').hidden=false;code($('qr'),location.href);statusCheck()}
 else if(location.hash.startsWith('#d='))$('download').hidden=false
