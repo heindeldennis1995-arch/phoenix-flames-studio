@@ -1,14 +1,16 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://qgonbhgryxfdzwiuwolj.supabase.co; base-uri 'none'; form-action 'none'"><title>Phoenix Flames · Video-Transfer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#572215,transparent 55%),#100e12;color:#fff4ea;font:16px/1.5 system-ui}main{max-width:530px;padding:32px 20px;margin:auto}header{font-weight:800;letter-spacing:3px;color:#ffac73;font-size:13px;display:flex;align-items:center;gap:12px}h1{font-size:clamp(34px,9vw,48px);line-height:1.04;letter-spacing:-.05em;margin:28px 0 16px}article,details{padding:18px;border:1px solid #ffffff24;background:#211c21;border-radius:20px;margin:16px 0}summary,button{cursor:pointer}p,small{color:#d8c8bf}small{display:block;margin:10px 0;font-size:14px}input,button{width:100%;margin:7px 0;padding:14px;border:1px solid #ffffff30;color:inherit;font:inherit;background:#30272c;border-radius:12px}button{font-weight:700}button.primary{color:#20100a;background:#ff9859}button:disabled{opacity:.55}#msg{color:#ffb882;position:sticky;top:6px;border-radius:12px;background:#351f19}#msg:not(:empty){padding:12px}img{width:100%;display:block;max-width:340px;margin:16px auto;image-rendering:pixelated}a{color:#ffad70}input[type=checkbox]{width:auto}b{color:#ffb882}
+progress{display:block;width:100%;height:13px;accent-color:#ff9859;margin:15px 0 5px}#picked{overflow-wrap:anywhere}button:disabled{opacity:.55}input::file-selector-button{border:0;background:#ffe0cb;color:#261c17;padding:9px;border-radius:8px;margin-right:8px}#meter{padding:5px 0}#meter b{font-size:20px}#info{font-size:12px;letter-spacing:1px;color:#d9aa91;margin-top:12px}
 </style>
-<main><header><svg width="30" height="38" viewBox="0 0 30 38"><path fill="#f96" d="M14 0Q35 18 26 31Q22 37 15 37Q-4 34 3 12L9 20Q16 12 14 0"/><path fill="#ffda97" d="M16 17Q28 34 15 37Q5 34 11 25L14 29Z"/></svg>PHOENIX FLAMES</header>
+<main><header><svg width="30" height="38" viewBox="0 0 30 38"><path fill="#f96" d="M14 0Q35 18 26 31Q22 37 15 37Q-4 34 3 12L9 20Q16 12 14 0"/><path fill="#ffda97" d="M16 17Q28 34 15 37Q5 34 11 25L14 29Z"/></svg>PHOENIX FLAMES</header><div id="info">VIDEO-TRANSFER　 /　 LIVE 1.5.2</div>
 <div id="msg" role="status"></div>
 <section id="guest" hidden><h1>Du hast uns gefilmt?</h1><p>Schick uns deinen Lieblingsmoment vom Abend.</p>
-<article><b id="count">Verbindung wird geprüft …</b><p>MP4, MOV oder WebM · max. 15 MB pro Video</p>
+<article><b id="count">Verbindung wird geprüft …</b><p>MP4, MOV oder WebM · max. 45 MB pro Video</p>
 <input id="clip" type="file" accept="video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm">
-<label><input id="ok" type="checkbox"> Ich darf das Video an Phoenix Flames weitergeben.</label>
-<button class="primary" id="send" disabled>Video senden ↑</button><small>Bis 27.12.2026 um 06:00 Uhr (Berlin). Bitte während des Uploads geöffnet lassen.</small></article>
+<small id="picked"></small><label><input id="ok" type="checkbox"> Ich darf das Video an Phoenix Flames weitergeben.</label>
+<div id="meter" hidden><progress id="bar" max="100" value="0"></progress><b id="percent"></b><small id="step" role="status"></small></div>
+<button class="primary" id="send" disabled>Video senden ↑</button><small>Bis 27.12.2026 um 06:00 Uhr (Berlin). Lass diese Seite beim Senden geöffnet. Bei einer Unterbrechung kannst du dasselbe Video erneut auswählen und fortfahren.</small></article>
 <details><summary>QR-Code zum Scannen anzeigen</summary><div id="qr"></div><button id="copy">Gastlink kopieren</button></details>
 <small>Dein Clip landet privat bei Dennis von Phoenix Flames im Supabase-Speicher in Frankfurt. Keine automatische Veröffentlichung. Die Dateien bleiben bis zur manuellen Löschung gespeichert. Für Löschwünsche wende dich an @1phoenixflames9.</small></section>
 <section id="admin" hidden><h1>Posteingang</h1><form id="login"><p>Mit deinem Studio-Konto anmelden</p><input type="email" placeholder="E-Mail" id="mail" autocomplete="username" required><input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" required><button class="primary">Anmelden</button></form>
@@ -35,7 +37,7 @@ async function save(a){
 function btn(p,s,f){const el=document.createElement('button');el.textContent=s;el.onclick=f;p.append(el)}
 async function refresh(){
  const d=await api('list');$('login').hidden=true;$('box').hidden=false;$('stop').hidden=d.stopped
- $('list').textContent=d.clips.length+' / 10 Videos · '+(d.stopped?'beendet':'aktiv')
+ $('list').textContent=d.clips.length+' Videos fertig · '+Math.max(0,(d.reserved??d.clips.length)-d.clips.length)+' unvollständig · '+mb(d.remaining??150000000)+' frei · '+(d.stopped?'beendet':'aktiv')
  for(const x of d.clips){
  const p=document.createElement('article');$('list').append(p);p.textContent='Clip '+x.id+' · '+(x.size/1e6).toFixed(2)+' MB · '+new Date(x.date).toLocaleTimeString('de-DE')
  btn(p,'Speichern',()=>save('get&id='+x.id))
@@ -54,17 +56,81 @@ $('login').onsubmit=async e=>{
  auth=(await r.json()).access_token;say('');await refresh()
 }
 $('reload').onclick=refresh
-$('stop').onclick=async()=>{if(confirm('Alle weiteren Uploads für diesen Abend stoppen?')){await api('stop');await refresh()}}
+$('stop').onclick=async()=>{if(confirm('Alle weiteren Uploads für diesen Abend stoppen?')){const r=await api('stop');await refresh();if(!r.ok&&!$('stop').hidden)say('Annahme konnte nicht gestoppt werden.')}}
 $('get').onclick=()=>save('redeem')
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(location.href);say('Gastlink kopiert.')}
-async function statusCheck(){const d=await api('status');$('count').textContent=d.left+' von 10 Plätzen frei';$('send').disabled=false}
-$('send').onclick=async()=>{
+
+const chunk=5000000,mb=n=>(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+' MB'
+let remaining=150000000,busy=false,available=false
+async function statusCheck(){
+ const d=await api('status')
+ remaining=d.remaining??150000000
+ $('count').textContent=d.left&&remaining?d.left+' von 10 Plätzen frei · '+mb(remaining)+' übrig':'Voll · Nur begonnene Uploads fortsetzen'
+ available=true
+ $('send').disabled=busy
+}
+$('clip').onchange=()=>{
  const f=$('clip').files[0]
- if(!f||f.size>15000000)return say('Bitte einen Clip mit maximal 15 MB auswählen.')
+ $('meter').hidden=true;say('');$('send').textContent='Video senden ↑'
+ $('picked').textContent=f?f.name+' · '+mb(f.size):''
+ if(f&&f.size>45000000)say('Das Video ist '+mb(f.size)+' groß. Bitte kürze es auf höchstens 45 MB.')
+}
+const pause=ms=>new Promise(r=>setTimeout(r,ms))
+let lastKey,lastFile
+async function session(f){
+ if(lastFile===f)return lastKey
+ const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('')
+ const name='pf152-'+hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))
+ let key=hex(crypto.getRandomValues(new Uint8Array(32)))
+ try{key=sessionStorage.getItem(name)||key;sessionStorage.setItem(name,key)}catch{}
+ lastFile=f;lastKey=key
+ return key
+}
+$('send').onclick=async()=>{
+ if(busy||!available)return
+ const f=$('clip').files[0]
+ if(!f||f.size>45000000||f.size<16)return say('Bitte einen Clip mit maximal 45 MB auswählen.')
  if(!$('ok').checked)return say('Bitte bestätige die Weitergabe.')
- $('send').disabled=true;say('Video wird übertragen …')
- try{const r=await api('upload',f);$('clip').value='';$('ok').checked=false;say('Danke! Clip '+r.slot+' ist angekommen.');$('count').textContent='Übertragung abgeschlossen.'}
- catch(e){$('send').disabled=false;throw e}
+ busy=true;$('send').disabled=$('clip').disabled=$('ok').disabled=true
+ $('meter').hidden=false;$('bar').value=0;$('percent').textContent='0 %';$('step').textContent='Datei wird geprüft …'
+ $('send').textContent='Wird übertragen …';say('')
+ try{
+ const key=await session(f),n=Math.ceil(f.size/chunk)
+ const cache='pf-next-'+key
+ let start=0
+ try{start=Number(sessionStorage.getItem(cache))||0}catch{}
+ if(!start&&f.size>remaining)say('Restplatz wird geprüft …')
+ let result
+ for(let i=Math.min(start,n-1);i<n;i++){
+ $('bar').value=Math.floor(i*chunk/f.size*100)
+ $('percent').textContent=$('bar').value+' %'
+ const part=f.slice(i*chunk,(i+1)*chunk,'application/octet-stream')
+ for(let attempt=0;;attempt++){
+ $('step').textContent=(attempt?'Neuer Versuch · ':'')+'Abschnitt '+(i+1)+' von '+n+' · '+mb(i*chunk)+' von '+mb(f.size)+' bestätigt'
+ try{
+ result=await api('part&i='+i+'&size='+f.size+'&key='+key,part)
+ if(!result.ok)throw Error('Bestätigung fehlt.')
+ break
+ }catch(e){
+ if(attempt>=2||/beendet|genug Platz|ungültig|auswählen/i.test(e.message))throw e
+ await pause(1200*(attempt+1))
+ }
+ }
+ if(i<n-1)try{sessionStorage.setItem(cache,String(i+1))}catch{}
+ const pct=Math.floor(Math.min((i+1)*chunk,f.size)/f.size*100)
+ $('bar').value=pct;$('percent').textContent=pct+' %'
+ }
+ if(!result.complete)throw Error('Bestätigung fehlt.')
+ $('step').textContent=mb(f.size)+' vollständig gespeichert.'
+ say('Danke! Clip '+result.slot+' ist angekommen.')
+ $('clip').value='';$('ok').checked=false;$('picked').textContent=''
+ $('send').textContent='Weiteres Video senden ↑'
+ await statusCheck().catch(()=>{$('count').textContent='Übertragung abgeschlossen.'})
+ }catch(e){
+ $('step').textContent='Übertragung unterbrochen.'
+ $('send').textContent='Erneut versuchen'
+ say(e.message==='Failed to fetch'?'Verbindung unterbrochen. Bitte erneut versuchen.':e.message)
+ }finally{busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
 }
 if(location.hash.startsWith('#g=')){$('guest').hidden=false;code($('qr'),location.href);statusCheck()}
 else if(location.hash.startsWith('#d='))$('download').hidden=false
