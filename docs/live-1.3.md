@@ -1,0 +1,5 @@
+# Live 1.3 – Professional Timeline Upgrade (local candidate)
+Baseline: 925f75d743af327274fc82fb82a34b368544e82b. No deployment or database changes.
+Changes: workspace presets (28/42/70 dvh), 900px height range, track color distinction, selected trim grip styling, waveform contrast, touch targets, project start/end navigation, V1 fine-trim selection guard. Existing zoom, scroll, frame stepping and track controls retained, not newly rebuilt.
+Tests: original recovery 4/4; executable inline syntax 113/113; new VM tests for trim selection, frame increment, workspace caps and manifest integrity passed. 111/114 script tags byte-identical (including non-executable tags); 3 changed. Browser, actual touch, real email and export regression not performed. No full phase 31 acceptance.
+Audit: original V2.0.9.3 master file preserved verbatim. 78 master + 14 extensions + 100 workshop phases remain in scope; exact missing titles not invented. Historical status 21/55/2 unchanged. Priority extensions 79,80,81,82,85,88,90,91.
