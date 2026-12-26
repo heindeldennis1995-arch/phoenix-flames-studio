@@ -1,7 +1,7 @@
 {
-  "version": "2.0.10.4-live.1",
-  "revision": 1,
+  "version": "2.0.10.4-live.2",
+  "revision": 2,
   "schema": 1,
-  "sha256": "798cbdf9941dc66b5352e5507e43c382047519ea6cf2bc061e7993f6e92dace9",
-  "bytes": 3268770
+  "sha256": "20c55f640fd39e084aac815b181451894b185526d356abfc04efecfccd2514c8",
+  "bytes": 3276189
 }
