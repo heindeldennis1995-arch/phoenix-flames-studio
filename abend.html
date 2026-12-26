@@ -35,7 +35,7 @@ summary{font-weight:600;color:#ffe1bb}footer h2{font-size:16px;margin:0}footer h
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.sending #bar{filter:drop-shadow(0 0 6px #ff8529)}.sending #meter{color:#ffbd75}}
 .brief .rule{font-size:14px;line-height:1.35;margin:11px 0;gap:10px}.brief small,#send+small{text-align:center;font-size:12px;margin:6px 0}.brief #legalBtn{font-size:13px;margin:0}.brief input{margin:0}.brief{margin-top:16px}
-</style>
+#qr img{width:100%;max-width:420px;image-rendering:auto;border-radius:12px}</style>
 <main><header><svg width="30" height="38" viewBox="0 0 30 38"><path fill="#f96" d="M14 0Q35 18 26 31Q22 37 15 37Q-4 34 3 12L9 20Q16 12 14 0"/><path fill="#ffda97" d="M16 17Q28 34 15 37Q5 34 11 25L14 29Z"/></svg>PHOENIX FLAMES</header><div id="info">26. DEZEMBER 2026　 /　 FEUERABEND</div>
 <div id="msg" role="status"></div>
 <section id="guest" hidden><div id="sky" aria-hidden="true">
@@ -65,7 +65,7 @@ summary{font-weight:600;color:#ffe1bb}footer h2{font-size:16px;margin:0}footer h
 <button id="legalBtn">Nutzungsrechte &amp; Datenschutz</button></div>
 <div id="meter" hidden><progress id="bar" max="100" value="0"></progress><b id="percent"></b><small id="step" role="status"></small></div>
 <button class="primary" id="send" disabled>Freigeben und senden ↑</button><small>Bis 27.12., 06:00 Uhr · Tab beim Senden offen lassen.</small></article>
-<details><summary>QR-Code zum Scannen anzeigen</summary><div id="qr"></div><button id="copy">Gastlink kopieren</button></details>
+<details><summary>QR-Code zum Scannen anzeigen</summary><div id="qr"></div><button hidden class="primary" id="posterSave">QR-Karte speichern ↓</button><button id="copy">Gastlink kopieren</button></details>
 </section>
 <section id="admin" hidden><h1>Posteingang</h1><form id="login"><p>Mit deinem Studio-Konto anmelden</p><input type="email" placeholder="E-Mail" id="mail" autocomplete="username" required><input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" required><button class="primary">Anmelden</button></form>
 <div id="box" hidden><p>Vor jeder Veröffentlichung Personen, Musik, Namensnennung und mögliche Widerrufe prüfen. Die Bestätigung stammt von einem Gast ohne Identitätsprüfung. Lade den Nachweis zusammen mit dem Video herunter. Lösche die Testkopien nach der Sichtung.</p><button id="reload">Aktualisieren</button><div id="list"></div><button id="stop">Annahme endgültig beenden</button><button onclick="location.reload()">Abmelden</button></div></section>
@@ -108,6 +108,61 @@ async function api(a,body=null,t=ticket){
  if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Bitte Verbindung oder Anmeldung prüfen.')
  return r.headers.has('x-ext')?r:r.json()
 }
+async function guestPoster(){
+ const url=location.origin+location.pathname+'#g='+ticket
+ const q=qrcode(0,'M');q.addData(url);q.make()
+ const c=document.createElement('canvas');c.width=1080;c.height=1740
+ const ctx=c.getContext('2d')
+ function box(x,y,w,h,r,col){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=col;ctx.fill()}
+ function label(s,y,font,color,spacing=0){
+ ctx.fillStyle=color;ctx.font=font;ctx.textAlign='center';ctx.letterSpacing=spacing+'px';ctx.fillText(s,540,y,975)
+ }
+ const bg=ctx.createRadialGradient(540,335,0,540,470,1050)
+ bg.addColorStop(0,'#5d2513');bg.addColorStop(.55,'#231217');bg.addColorStop(1,'#100d13')
+ box(0,0,1080,1740,0,bg)
+ ctx.strokeStyle='#a65f37';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(24,24,1032,1692,46);ctx.stroke()
+ let seed=92
+ const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647}
+ for(let i=0;i<190;i++){
+ const x=35+rand()*1010,y=52+rand()*1630
+ if(x>112&&x<968&&(y<120||y>416))continue
+ ctx.globalAlpha=.2+rand()*.75
+ const r=1+rand()*4
+ box(x,y,r,r*1.55,r/2,'#ffb566')
+ }
+ ctx.globalAlpha=1
+ label('PHOENIX FLAMES',112,'bold 38px Arial, sans-serif','#ffe0b6',10)
+ const phoenix=$('sky').querySelector('svg').cloneNode(true)
+ phoenix.setAttribute('width','680');phoenix.setAttribute('height','344')
+ const icon=new Image()
+ icon.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(phoenix))
+ await icon.decode()
+ ctx.drawImage(icon,220,125,640,324)
+ label('Unser Feuer.',515,'90px Georgia, serif','#fff3df')
+ label('Dein Blick.',610,'italic 98px Georgia, serif','#ffad64')
+ const n=q.getModuleCount(),m=Math.floor(876/(n+9)),w=n*m,x=(1080-w)/2,y=1090-w/2
+ box(x-5*m-5,y-5*m-5,w+10*m+10,w+10*m+10,52,'#ffb269')
+ box(x-5*m,y-5*m,w+10*m,w+10*m,47,'#fffaf0')
+ const ink='#1c1016'
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+ if(!q.isDark(i,j)||(i<7&&(j<7||j>=n-7))||(j<7&&i>=n-7))continue
+ box(x+j*m,y+i*m,m,m,m*.23,ink)
+ }
+ for(const [a,b] of [[0,0],[n-7,0],[0,n-7]]){
+ const u=x+a*m,v=y+b*m
+ box(u,v,7*m,7*m,1.35*m,ink)
+ box(u+m,v+m,5*m,5*m,.75*m,'#fffaf0')
+ box(u+2*m,v+2*m,3*m,3*m,.6*m,'#87300e')
+ }
+ label('Scannen & Video hochladen',1605,'bold 49px Arial, sans-serif','#fff2dd')
+ label('Ohne Anmeldung  ·  bis 27.12.2026 um 06:00 Uhr',1670,'32px Arial, sans-serif','#ffc187')
+ const png=c.toDataURL('image/png'),im=new Image()
+ im.alt='Phoenix Flames – QR-Code zum Video-Upload';im.src=png
+ $('qr').replaceChildren(im)
+ $('posterSave').hidden=false
+ $('posterSave').onclick=()=>{const a=document.createElement('a');a.download='Phoenix-Flames-Feuerabend-QR.png';a.href=png;a.click()}
+}
+
 function code(el,url){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createImgTag(8,32,'QR-Code')}
 async function save(a,name){
  say('Video wird geladen …')
@@ -278,7 +333,7 @@ $('send').onclick=async()=>{
  say(e.message==='Failed to fetch'?'Verbindung unterbrochen. Bitte erneut versuchen.':e.message)
  }finally{$('guest').classList.remove('sending');$('personal').disabled=$('grant').disabled=$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
 }
-if(location.hash.startsWith('#g=')){$('guest').hidden=false;code($('qr'),location.href);statusCheck()}
+if(location.hash.startsWith('#g=')){$('guest').hidden=false;statusCheck();guestPoster().catch(()=>code($('qr'),location.href))}
 else if(location.hash.startsWith('#d='))$('download').hidden=false
 else $('admin').hidden=false
 </script></html>
