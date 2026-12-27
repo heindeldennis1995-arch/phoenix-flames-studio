@@ -23,5 +23,5 @@ items=render({count:1,used:1000,reserved:200,limit:900},null);assert.equal(cls(i
 items=render(null,null);assert.match(items[2].text,/bitte anmelden/);assert.equal(items[1].text,'—');assert.equal(items.length,5);assert.equal(cls(q('uStorageInfo-cloud'),'uStorageMeterFoot'),undefined);
 assert.match(render({count:2,used:null,error:true},null)[2].text,/nicht verfügbar/);
 assert.equal(render({error:true},null)[1].text,'—');assert.match(render({count:2,used:null},null)[2].text,/geprüft/);
-assert.ok(html.includes('dashboardCloudStats({count:rows.length,used,reserved,limit})'));assert.ok(html.includes('if(!member)dashboardCloudStats(null)'));
+assert.ok(html.includes('dashboardCloudStats({count:rows.length,used,reserved,limit})'));assert.ok(html.includes('if(!member){dashboardCloudStats(null);resetTransferNotice()}'));
 console.log('PASS: usage stays visible, both info sections are collapsed initially, exact details, expansion survives stats refresh and project dashboard rebuild, signed-out and error states.');
