@@ -24,7 +24,7 @@ HOOK=r"""
    auth:{getSession:async()=>({data:{session:{user:{id:uid},access_token:'TEST-OWNER-ONLY'}}}),getUser:async()=>({data:{user:{id:uid}}})},
    rpc:async(name,params)=>{if(name==='pf_media_capacity'){window.__pfTestStats.capacity++;return {data:params?{expires_at:new Date(Date.now()+60000).toISOString()}:{used_bytes:db.reduce((a,r)=>a+r.size,0),reserved_bytes:0,limit_bytes:950000000},error:null}}return {data:null,error:null}},
    from:query,
-   storage:{from:()=>({upload:async(path,file)=>{window.__pfTestStats.uploads++;blobs.set(path,file);return {data:{path},error:null}},
+   storage:{from:()=>({upload:async(path,file)=>{window.__pfTestStats.uploads++;if(window.pfSmartDashboard18){window.__pf18UploadSeen=document.getElementById('pf18Ops').textContent.includes('Übertragung');}blobs.set(path,file);return {data:{path},error:null}},
     download:async(path)=>({data:blobs.get(path),error:null}),remove:async(paths)=>{paths.forEach(p=>blobs.delete(p));return {data:[],error:null}}})}
   };
  };
@@ -97,6 +97,8 @@ def run():
       f.locator('#login').wait_for(state='visible')
       assert f.locator('#box').is_hidden()
       page.evaluate("document.getElementById('pfTransferWindow').close()")
+      assert 'anmelden' in page.locator('#pf18Notice').text_content()
+      assert page.locator('#pf18Ops').is_hidden()
       print('PASS signed-out inbox hidden')
       # Test-only identity, not a production login. Create a real local event using existing manager.
       page.evaluate("window.__pfTestAuth();document.getElementById('uNewEvent').click()")
@@ -106,6 +108,9 @@ def run():
       f.locator('#box').wait_for(state='visible')
       cards=f.locator('.inboxClip')
       assert cards.count()==4
+      page.wait_for_function("document.getElementById('pf18Latest').textContent.includes('Clip 01')")
+      assert 'Reel Transfer' in page.locator('#pf18Latest').text_content()
+      assert 'Keine ungelesenen' in page.locator('#pf18Notice').text_content()
       f.locator('#eventSettings summary').click()
       assert f.locator('#eventDays').input_value()=='7'
       f.locator('#eventName').fill('Neuer Feuerabend')
@@ -163,6 +168,8 @@ def run():
         for(const [id,value] of [['resolution','720'],['fps','24'],['quality','5000000']]){
           const input=document.getElementById(id);input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}
         const sound=document.getElementById('sound');sound.checked=false;sound.dispatchEvent(new Event('input',{bubbles:true}));
+        window.__pf18ExportSeen=false;
+        new MutationObserver(()=>{if(document.getElementById('pf18Ops').textContent.includes('Export'))window.__pf18ExportSeen=true;}).observe(document.getElementById('pf18Ops'),{childList:true,subtree:true});
         document.getElementById('export').click();
       }""")
       try:
@@ -172,7 +179,9 @@ def run():
         raise
       exported=page.evaluate("async()=>{const r=await fetch(document.getElementById('download').href);const b=await r.blob();return {size:b.size,type:b.type,head:[...new Uint8Array(await b.slice(0,4).arrayBuffer())]}}")
       assert exported['size']>100 and exported['head']==[26,69,223,163],exported
-      print('PASS real local WebM export produced valid container and unchanged engine')
+      assert page.evaluate("window.__pf18ExportSeen")
+      page.wait_for_function("document.getElementById('pf18Ops').hidden")
+      print('PASS real local WebM export produced valid container and unchanged engine; live export shown and cleared')
       page.evaluate("document.getElementById('pfDashboardMail').click()")
       f=page.frame_locator('#pfTransferFrame');cards=f.locator('.inboxClip')
       card=cards.nth(0);card.get_by_text('✓ Im aktiven Schnitt',exact=False).wait_for()
@@ -194,6 +203,31 @@ def run():
       card.get_by_role('button',name='✓ In Team Cloud übernommen').wait_for(timeout=90000)
       assert page.evaluate("window.__pfTestStats.uploads")==1 and page.evaluate("window.__pfTestStats.inserts")==1
       assert page.evaluate("window.__pfTestStats.capacity")>=2
+      assert page.evaluate("window.__pf18UploadSeen")
+      page.wait_for_function("document.getElementById('pf18Ops').hidden")
+      print('PASS authenticated cloud upload actual phase display and cleanup')
+      page.evaluate("""()=>{document.getElementById('pfTransferWindow').close();window.pfFoundation.go('dashboard');
+        document.querySelector('#uHomeEvents button').click();window.pfFoundation.go('dashboard');
+        window.pfDashboardCloudStats={count:1,used:800000000,reserved:100000000,limit:950000000};
+        window.pfDashboardCacheStats={count:2,bytes:850,limit:1000};
+        window.dispatchEvent(new Event('pfDashboardStorage'));
+        }""")
+      page.wait_for_function("document.getElementById('pf18ActiveEvent').textContent.includes('Testevent')")
+      assert 'Team Cloud · Kritisch' in page.locator('#pf18Notice').text_content()
+      assert 'Schnittspeicher · Speicherwarnung' in page.locator('#pf18Notice').text_content()
+      assert 'Team Cloud' in page.locator('#pf18Latest').text_content()
+      page.evaluate("""()=>{window.pfDashboardCloudStats={count:1,used:1,reserved:0,limit:950000000};
+        window.pfDashboardCacheStats={count:0,bytes:0,limit:1000};window.dispatchEvent(new Event('pfDashboardStorage'))}""")
+      assert 'Kritisch' not in page.locator('#pf18Notice').text_content()
+      assert page.locator('#pf18Latest').evaluate("e=>e.open")
+      page.locator('#pf18Latest summary').click()
+      page.evaluate("window.pfSmartDashboard18.refresh()")
+      assert not page.locator('#pf18Latest').evaluate("e=>e.open")
+      print('PASS active event, recent cloud upload, warning thresholds/reservations, collapse persistence and cleared warnings')
+      page.evaluate("document.getElementById('pfDashboardMail').click()")
+      f=page.frame_locator('#pfTransferFrame');cards=f.locator('.inboxClip')
+      cards.nth(0).wait_for()
+
       cloud_id=page.evaluate("window.__pfTestStats.db[0].id")
       assert page.evaluate("JSON.parse(localStorage.getItem('pf-unified-projects-v1')).mediaEvents")['cloud:'+cloud_id]==event_id
       print('PASS optional cloud adoption via existing quota/reservation and upload engine; legacy proof blocked')
