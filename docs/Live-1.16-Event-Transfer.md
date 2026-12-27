@@ -20,3 +20,8 @@ Alle Veranstaltungen teilen das bestehende Transferbudget: insgesamt 10 Clips / 
 
 ## Veröffentlichung/Rückfall
 Die additive SQL-Migration und die Edge-Funktion sind vor dem Frontend bereitzustellen. Das Edge-Template enthält keine vertraulichen Gast- oder Eigentümerwerte; bestehende private Konfiguration bei einem Deployment sicher wiederverwenden. Bei Frontend-Rückfall auf Live 1.15 Backend v8 beibehalten (alte API abwärtskompatibel); neue Events und deren Daten nicht entfernen. Live 1.15 kann neue Event-Einträge nicht verwalten.
+
+## Oberflächen-Nachtrag: kompakte Gastfreigabe
+- Zwei Pflichtkästchen: Alters-/Rechtebestätigung und Nutzungsfreigabe gemeinsam; Einwilligung zur Verarbeitung der Einsendung separat.
+- Die zusätzliche persönliche Bild-/Stimmfreigabe bleibt ausdrücklich freiwillig, separat per Schaltfläche und standardmäßig aus. Neue Dateiauswahl und erfolgreiche Übertragung setzen sie zurück.
+- Vollständige Bedingungen, Versionskennung und Backend-Flags bleiben erhalten. Die Gast-Oberfläche wurde mit abgefangenen Testrequests geprüft (beide Pflichtbestätigungen, optional Ja/Nein, Reset, Detailtexte). Kein Live-Upload.

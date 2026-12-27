@@ -34,7 +34,7 @@ summary{font-weight:600;color:#ffe1bb}footer h2{font-size:16px;margin:0}footer h
 #legalBtn{background:none;color:#ffd29f;border:none;text-decoration:underline;font-size:14px;padding:3px;margin:0 0 8px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.sending #bar{filter:drop-shadow(0 0 6px #ff8529)}.sending #meter{color:#ffbd75}}
-.brief .rule{font-size:14px;line-height:1.35;margin:11px 0;gap:10px}.brief small,#send+small{text-align:center;font-size:12px;margin:6px 0}.brief #legalBtn{font-size:13px;margin:0}.brief input{margin:0}.brief{margin-top:16px}
+.brief .rule{font-size:14px;line-height:1.35;margin:11px 0;gap:10px}.brief small,#send+small{text-align:center;font-size:12px;margin:6px 0}.brief #legalBtn{font-size:13px;margin:0}.brief input{margin:0}.brief{margin-top:16px}.brief #personal{min-height:44px;font-size:13px;font-weight:600;line-height:1.35;padding:9px 12px}.brief #personal[aria-pressed="true"]{border-color:var(--pf-fire-accent);color:var(--pf-fire-accent);background:#ff985917}
 #qr img{width:100%;max-width:420px;image-rendering:auto;border-radius:12px}
 #admin .inboxClip{padding:16px;margin:14px 0}
 #admin .inboxClip h2{margin:0;font:700 21px/1.3 system-ui}
@@ -77,10 +77,9 @@ body{background:radial-gradient(ellipse 500px 430px at 50% 140px,#482019 0%,#1b1
 <input id="clip" type="file" accept="video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm"></label>
 <video id="preview" hidden muted controls playsinline preload="metadata" aria-label="Lokale Videovorschau"></video><small id="picked"></small>
 <div class="brief">
-<label class="rule"><input id="ok" type="checkbox" required>Ich bin 18+ und habe alle Rechte und Zustimmungen. Keine Minderjährigen im Clip.</label>
-<label class="rule"><input id="grant" type="checkbox" required>Phoenix Flames darf meinen Clip weltweit und unbefristet bearbeiten und für Social Media und Eigenwerbung veröffentlichen.</label>
+<label class="rule"><input id="ok" type="checkbox" required><span>Ich bin 18+, habe alle Rechte und Zustimmungen. Keine Minderjährigen im Clip. Phoenix Flames darf mein Video weltweit und unbefristet bearbeiten und für Social Media und Eigenwerbung veröffentlichen.</span></label>
 <label class="rule"><input id="consent" type="checkbox" required>Ich erlaube die Datenverarbeitung für Upload, Sichtung und Freigabe.</label>
-<label class="rule"><input id="personal" type="checkbox">Optional · Mein Bild und meine Stimme für Social Media und Werbung freigeben.</label>
+<button id="personal" type="button" aria-pressed="false">Bild &amp; Stimme für Social Media und Werbung freigeben (optional)</button>
 <small>Einwilligungen jederzeit widerrufbar.</small>
 <button id="legalBtn">Nutzungsrechte &amp; Datenschutz</button></div>
 <div id="meter" hidden><progress id="bar" max="100" value="0"></progress><b id="percent"></b><small id="step" role="status"></small></div>
@@ -428,6 +427,12 @@ $('legalBtn').onclick=()=>{
  $('rights').scrollIntoView()
  $('rights').querySelector('summary').focus({preventScroll:true})
 }
+function setPersonal(accepted){
+ const button=$('personal')
+ button.setAttribute('aria-pressed',String(accepted))
+ button.textContent=accepted?'✓ Bild & Stimme für Social Media und Werbung freigegeben (optional)':'Bild & Stimme für Social Media und Werbung freigeben (optional)'
+}
+$('personal').onclick=()=>setPersonal($('personal').getAttribute('aria-pressed')!=='true')
 let localURL=''
 function resetPreview(){
  const v=$('preview');v.pause();v.hidden=true;v.removeAttribute('src');v.load()
@@ -451,7 +456,7 @@ async function statusCheck(){
 $('clip').onchange=()=>{
  const f=$('clip').files[0]
  resetPreview()
- $('ok').checked=$('consent').checked=$('grant').checked=$('personal').checked=false
+ $('ok').checked=$('consent').checked=false;setPersonal(false)
  if(f&&f.size<=45000000){
  const v=$('preview');localURL=URL.createObjectURL(f)
  v.src=localURL;v.hidden=false
@@ -476,14 +481,13 @@ $('send').onclick=async()=>{
  if(busy||!available)return
  const f=$('clip').files[0]
  if(!f||f.size>45000000||f.size<16)return say('Bitte einen Clip mit maximal 45 MB auswählen.')
- if(!$('ok').checked)return say('Bitte bestätige die Weitergabe.')
- if(!$('grant').checked)return say('Bitte bestätige die Nutzungsrechte, wenn du den Clip freigeben möchtest.')
+ if(!$('ok').checked)return say('Bitte bestätige die Weitergabe und Nutzungsrechte.')
  if(!$('consent').checked)return say('Bitte bestätige die Verarbeitung für die Einsendung.')
- const personal=$('personal').checked?'yes':'no'
+ const personal=$('personal').getAttribute('aria-pressed')==='true'?'yes':'no'
  const rightsQuery='&terms=PF-2026-12-26-R1&rights=yes&license=yes&consent=yes&personal='+personal
  $('preview').pause()
  $('guest').classList.add('sending')
- $('personal').disabled=$('grant').disabled=$('consent').disabled=true
+ $('personal').disabled=$('consent').disabled=true
  busy=true;$('send').disabled=$('clip').disabled=$('ok').disabled=true
  $('meter').hidden=false;$('bar').value=0;$('percent').textContent='0 %';$('step').textContent='Datei wird geprüft …'
  $('send').textContent='Wird übertragen …';say('')
@@ -516,7 +520,7 @@ $('send').onclick=async()=>{
  }
  if(result.version!=='PF-2026-12-26-R1')throw Error('Freigabe nicht bestätigt. Bitte Seite neu laden.');if(!result.complete)throw Error('Bestätigung fehlt.')
  $('step').textContent=mb(f.size)+' vollständig gespeichert.'
- resetPreview();$('consent').checked=$('grant').checked=$('personal').checked=false;celebrate(result.slot)
+ resetPreview();$('consent').checked=false;setPersonal(false);celebrate(result.slot)
  $('clip').value='';$('ok').checked=false;$('picked').textContent=''
  $('send').textContent='Weiteres Video auswählen'
  await statusCheck().catch(()=>{$('count').textContent='Übertragung abgeschlossen.'})
@@ -524,7 +528,7 @@ $('send').onclick=async()=>{
  $('step').textContent='Übertragung unterbrochen.'
  $('send').textContent='Erneut versuchen'
  say(e.message==='Failed to fetch'?'Verbindung unterbrochen. Bitte erneut versuchen.':e.message)
- }finally{$('guest').classList.remove('sending');$('personal').disabled=$('grant').disabled=$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
+ }finally{$('guest').classList.remove('sending');$('personal').disabled=$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
 }
 if(location.hash.startsWith('#g=')){$('guest').hidden=false;statusCheck().then(()=>guestPoster().catch(()=>code($('qr'),guestLink(ticket,guestEvent)))).catch(e=>{say(e.message);$('send').disabled=true})}
 else if(location.hash.startsWith('#d='))$('download').hidden=false
