@@ -26,12 +26,17 @@ def run():
       context.route('**/*',route);page.goto(SITE,wait_until='domcontentloaded')
       page.wait_for_function("!!document.getElementById('pf19Workflow')")
       page.evaluate("window.pfFoundation.go('edit')")
-      assert page.locator('#pf19Workflow').is_visible()
+      assert page.locator('#pf19Workflow').is_hidden()
+      assert page.locator('#pf19WorkflowToggle').is_visible()
+      assert page.locator('#pf19Workflow').evaluate('e=>e.getBoundingClientRect().height===0')
+      assert page.locator('#pf19WorkflowToggle').evaluate("e=>e.closest('.pf181bar')!==null")
       page.locator('#file').set_input_files(files)
       page.wait_for_function("media.length===2&&!busy&&!sourceImport",timeout=30000)
       page.evaluate("()=>{if(!segments.length)addAsset(media[0].id);if(segments.length===1)addAsset(media[1].id)}")
       page.wait_for_function("segments.length===2&&document.getElementById('pf19ClipSelect').options.length===3")
       page.evaluate("document.querySelector('.pf211-mobile-nav [data-tab=edit]').click()")
+      page.locator('#pf19WorkflowToggle').click()
+      assert page.locator('#pf19Workflow').is_visible()
       ids=page.evaluate("segments.map(c=>c.id)")
       page.locator('#pf19ClipSelect').select_option(ids[1]);page.wait_for_function("selectedClip===1&&pf2241Target==='main-clip:'+segments[1].id")
       assert 'Länge' in page.locator('#pf19ClipInfo').text_content()
@@ -70,10 +75,13 @@ def run():
       assert page.evaluate("document.getElementById('resolution').value")==before['settings']['values']['resolution']
       assert page.evaluate("JSON.parse(localStorage.getItem('pf-unified-projects-v1')).projects.find(p=>p.id==="+repr(original)+").versions.length")==1
       page.evaluate("document.querySelector('.pf211-mobile-nav [data-tab=edit]').click()")
+      assert page.locator('#pf19Workflow').is_hidden()
+      page.locator('#pf19WorkflowToggle').click()
       print('PASS checkpoint opened as independent copy; original snapshot and checkpoint retained')
       # Tracking uses existing local heuristic, actual videos and no model request.
       page.locator('#pf19Tracking summary').click()
       page.locator('#pf19TrackOpen').click()
+      assert page.locator('#pf19Workflow').is_hidden()
       page.wait_for_function("!document.querySelector('.pf191-panel').hidden")
       assert not page.locator('.pf191-panel input[type=checkbox]').is_checked()
       network_mark=len(external)
@@ -90,7 +98,11 @@ def run():
       page.wait_for_function("document.getElementById('pf19SaveState').dataset.state==='error'")
       page.wait_for_timeout(3500)
       assert page.evaluate("JSON.parse(localStorage.getItem('pf-unified-projects-v1')).testExternal===true")
+      assert page.locator('#pf19WorkflowToggle').get_attribute('data-state')=='error'
+      page.locator('#pf19WorkflowToggle').click()
       assert page.locator('#pf19Workflow').get_by_role('button',name='Jetzt sichern').is_disabled()
+      page.locator('#pf19WorkflowClose').click()
+      assert page.locator('#pf19Workflow').is_hidden()
       assert not errors,errors
       print('PASS cross-tab conflict blocks autosave and manual workflow; no page errors')
       page.reload(wait_until='domcontentloaded')
@@ -101,5 +113,22 @@ def run():
       assert saved['testExternal'] is True
       assert not errors,errors
       print('PASS actual reload preserves source project, named checkpoint and independent copy')
+      desktop=browser.new_context(viewport={'width':1366,'height':768})
+      desktop.route('**/*',route);desk=desktop.new_page();desk.on('pageerror',lambda e: errors.append(str(e)))
+      desk.goto(SITE,wait_until='domcontentloaded')
+      desk.wait_for_function("!!document.getElementById('pf19WorkflowToggle')")
+      desk.evaluate("window.pfFoundation.go('edit')")
+      assert desk.locator('#pf19Workflow').is_hidden()
+      desk.locator('#pf19WorkflowToggle').scroll_into_view_if_needed()
+      before=desk.locator('.pf181scroll').bounding_box()
+      assert before is not None
+      desk.locator('#pf19WorkflowToggle').click()
+      assert desk.locator('#pf19Workflow').is_visible()
+      assert desk.locator('.pf181scroll').bounding_box()==before,(before,desk.locator('.pf181scroll').bounding_box())
+      desk.locator('#pf19WorkflowClose').click()
+      assert desk.locator('#pf19Workflow').is_hidden()
+      assert desk.locator('.pf181scroll').bounding_box()==before,(before,desk.locator('.pf181scroll').bounding_box())
+      assert not errors,errors
+      print('PASS desktop 1366x768: closed menu occupies zero space; open dialog does not move timeline')
       browser.close()
 if __name__=='__main__':run()
