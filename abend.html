@@ -48,9 +48,15 @@ summary{font-weight:600;color:#ffe1bb}footer h2{font-size:16px;margin:0}footer h
 #admin .inboxAdoption select{width:100%;min-height:44px;border:1px solid #ffffff30;color:inherit;background:#30272c;border-radius:12px;font:inherit;padding:8px}
 #admin .inboxRights{padding:12px;margin:10px 0;font-size:14px}
 #admin .inboxRights summary{color:#ffb882}
+
+#admin #eventCard h2{margin:0 0 12px;font:700 21px/1.3 system-ui}
+#admin #eventSettings{padding:10px;margin:0 0 14px}#admin #eventSettings summary{color:#ffb882;font-weight:700}
+#admin #eventCard label,#admin label[for="eventFilter"]{display:block;color:#d8c8bf;font-size:14px;margin:8px 0 3px}
+#admin #eventSelect,#admin #eventFilter{width:100%;min-height:44px;background:#30272c;color:inherit;border:1px solid #ffffff30;border-radius:12px;padding:8px;font:inherit}
+#admin .eventActive{color:#a7dca8}#admin .eventEnded{color:#d8c8bf}#admin #stop{border-color:#b78a68;font-size:14px}
 </style><style id="pfFireUnified">:root{--pf-fire-bg:#0e0c11;--pf-fire-panel:#211c21;--pf-fire-text:#fff4df;--pf-fire-muted:#d8c8bf;--pf-fire-accent:#ffb36b;--pf-fire-border:#faac663d;--pf-fire-action:linear-gradient(110deg,#ff8543,#ffcd87);--pf-fire-hero:radial-gradient(ellipse at 80% 0,#482019,transparent 65%),linear-gradient(145deg,#2b1d1e,#19151c 75%);--pf-fire-input:#30272c}
 body{background:radial-gradient(ellipse 500px 430px at 50% 140px,#482019 0%,#1b1116 53%,transparent 100%),var(--pf-fire-bg);color:var(--pf-fire-text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{color:var(--pf-fire-accent)}article,details{background:var(--pf-fire-panel);border-color:var(--pf-fire-border);border-radius:20px}#guest article,#admin #eventCard{background:var(--pf-fire-hero);border-color:var(--pf-fire-border)}button,input{background:var(--pf-fire-input);border-color:var(--pf-fire-border);border-radius:12px}button.primary,button#send{background:var(--pf-fire-action);color:#281000;border:0}button:disabled{opacity:.55}#guest h1 em,b{color:var(--pf-fire-accent)}p,small,footer{color:var(--pf-fire-muted)}progress,.rule input{accent-color:var(--pf-fire-accent)}#choose{border-color:var(--pf-fire-accent)}footer details{border-radius:0;background:none}#legalBtn{background:none;border:none}#admin h1,#download h1{font:normal clamp(32px,9vw,45px)/1.07 Georgia,serif;letter-spacing:-.025em}</style>
-<main><header><svg width="30" height="38" viewBox="0 0 30 38"><path fill="#f96" d="M14 0Q35 18 26 31Q22 37 15 37Q-4 34 3 12L9 20Q16 12 14 0"/><path fill="#ffda97" d="M16 17Q28 34 15 37Q5 34 11 25L14 29Z"/></svg>PHOENIX FLAMES</header><div id="info">26. DEZEMBER 2026　 /　 FEUERABEND</div>
+<main><header><svg width="30" height="38" viewBox="0 0 30 38"><path fill="#f96" d="M14 0Q35 18 26 31Q22 37 15 37Q-4 34 3 12L9 20Q16 12 14 0"/><path fill="#ffda97" d="M16 17Q28 34 15 37Q5 34 11 25L14 29Z"/></svg>PHOENIX FLAMES</header><div id="info">REEL TRANSFER</div>
 <div id="msg" role="status"></div>
 <section id="guest" hidden><div id="sky" aria-hidden="true">
 <svg viewBox="0 0 340 172" fill="none">
@@ -78,14 +84,14 @@ body{background:radial-gradient(ellipse 500px 430px at 50% 140px,#482019 0%,#1b1
 <small>Einwilligungen jederzeit widerrufbar.</small>
 <button id="legalBtn">Nutzungsrechte &amp; Datenschutz</button></div>
 <div id="meter" hidden><progress id="bar" max="100" value="0"></progress><b id="percent"></b><small id="step" role="status"></small></div>
-<button class="primary" id="send" disabled>Freigeben und senden ↑</button><small>Bis 03.01., 12:10 Uhr · Tab beim Senden offen lassen.</small></article>
+<button class="primary" id="send" disabled>Freigeben und senden ↑</button><small id="guestDeadline">Tab beim Senden offen lassen.</small></article>
 <details><summary>QR-Code zum Scannen anzeigen</summary><div id="qr"></div><button hidden class="primary" id="posterSave">QR-Karte speichern ↓</button><button id="copy">Gastlink kopieren</button></details>
 </section>
 <section id="admin" hidden><h1>Posteingang</h1><form id="login"><p>Mit deinem Studio-Konto anmelden</p><input type="email" placeholder="E-Mail" id="mail" autocomplete="username" required><input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" required><button class="primary">Anmelden</button></form>
-<div id="box" hidden><article id="eventCard"><b>Feuerabend · 26.12.2026</b><p id="eventTime">Annahme bis 03.01., 12:10 Uhr</p><button class="primary" id="showCard">QR-Karte anzeigen</button><div id="cardArea" hidden><div id="eventQR"></div><button id="saveCard">QR-Karte speichern ↓</button><button id="copyGuest">Gastlink kopieren</button></div></article><details class="inboxRights"><summary>Rechte vor Veröffentlichung prüfen</summary><p>Vor jeder Veröffentlichung Personen, Musik, Namensnennung und mögliche Widerrufe prüfen. Die Bestätigung stammt von einem Gast ohne Identitätsprüfung. Lade den Nachweis zusammen mit dem Video herunter. Lösche die Testkopien nach der Sichtung.</p></details><button id="reload">Aktualisieren</button><div id="list"></div><button id="stop">Annahme endgültig beenden</button><button onclick="location.reload()">Abmelden</button></div></section>
+<div id="box" hidden><article id="eventCard"><h2>Veranstaltungs-QR</h2><details id="eventSettings"><summary>＋ Neuen QR-Code erstellen</summary><form id="eventCreate"><label for="eventName">Veranstaltung</label><input id="eventName" maxlength="100" required placeholder="z. B. Feuerabend Januar"><label for="eventDays">Gültigkeit in Tagen</label><input id="eventDays" type="number" min="1" max="30" step="1" value="7" required><button class="primary" id="createQR">QR-Code erstellen</button></form></details><label for="eventSelect">Veranstaltung verwalten</label><select id="eventSelect"></select><p id="eventTime"></p><button class="primary" id="showCard">QR-Karte anzeigen</button><div id="cardArea" hidden><div id="eventQR"></div><button id="saveCard">QR-Karte speichern ↓</button><button id="copyGuest">Gastlink kopieren</button></div><button id="stop">Annahme für dieses Event beenden</button></article><details class="inboxRights"><summary>Rechte vor Veröffentlichung prüfen</summary><p>Vor jeder Veröffentlichung Personen, Musik, Namensnennung und mögliche Widerrufe prüfen. Die Bestätigung stammt von einem Gast ohne Identitätsprüfung. Lade den Nachweis zusammen mit dem Video herunter. Lösche die Testkopien nach der Sichtung.</p></details><label for="eventFilter">Posteingang filtern</label><select id="eventFilter"><option value="all">Alle Veranstaltungen</option></select><button id="reload">Aktualisieren</button><div id="list"></div><button onclick="location.reload()">Abmelden</button></div></section>
 <section id="download" hidden><h1>Dein Video</h1><p>Der Link gilt eine Stunde ab Erstellung. Auch ein abgebrochener Download verbraucht die Freigabe.</p><button class="primary" id="get">Einmal herunterladen ↓</button></section>
 <footer id="legal"><h2>Kontakt &amp; Rechtliches</h2>
-<p>Feuerabend · 26. Dezember 2026<br>Kontakt für Fragen, Widerruf und Löschung über Instagram <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/1phoenixflames9/">@1phoenixflames9</a>.</p>
+<p><span id="legalEvent">Phoenix Flames · Reel Transfer</span><br>Kontakt für Fragen, Widerruf und Löschung über Instagram <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/1phoenixflames9/">@1phoenixflames9</a>.</p>
 <details id="provider"><summary>Impressum &amp; Verantwortlichkeit</summary><p>Phoenix Flames · Ansprechpartner für den Videoeingang ist Dennis. Die vollständigen Anbieter- und Kontaktdaten stehen noch aus.</p></details>
 <details id="rights"><summary>Freigabe im Wortlaut &amp; Uploadregeln</summary>
 <p>Bitte sende nur eigene oder entsprechend lizenzierte Videos. Prüfe vorab auch Hintergrundmusik, Stimmen und erkennbare Personen. Entferne fremde Musik ohne passende Rechte. Lass Minderjährige, private Gespräche und sensible Szenen aus dem Clip heraus. Bei unklaren Rechten bitte nicht hochladen.</p>
@@ -103,7 +109,7 @@ body{background:radial-gradient(ellipse 500px 430px at 50% 140px,#482019 0%,#1b1
 <p>Die Anbieter können Daten auch außerhalb des EWR, insbesondere in den USA, verarbeiten. Angaben zu ihren Speicherfristen und Übermittlungsgarantien findest du bei <a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> und <a target="_blank" rel="noopener noreferrer" href="https://supabase.com/privacy">Supabase</a>. Die Region Frankfurt bezieht sich auf den Projektspeicher.</p>
 <p>Für die Wiederaufnahme nutzt diese Seite im aktuellen Tab den Sitzungsspeicher deines Browsers (Dateiprüfwert, zufällige Kennung und Fortschritt, § 25 Abs. 2 Nr. 2 TDDDG). Er wird üblicherweise beim Schließen des Tabs geleert. Die Seite bindet keine Werbetracker ein. Bei externen Links gelten ab dem Öffnen die Regeln des jeweiligen Anbieters.</p>
 <h3>Wann wird gelöscht?</h3>
-<p>Die Annahme endet am 03.01.2027 um 12:10 Uhr deutscher Zeit. Wir löschen die Testkopien im Eingang und unvollständige Übertragungen nach der Sichtung manuell. Ausgewählte Downloads und Bearbeitungen können für die genannten Zwecke im Archiv bleiben, solange sie dafür erforderlich sind und die rechtlichen Voraussetzungen vorliegen. Die Laufzeit der Lizenz allein rechtfertigt keine unbegrenzte Speicherung personenbezogener Daten.</p>
+<p><span id="legalEnd">Die Annahme endet zur beim QR-Code angezeigten Gültigkeit.</span> Wir löschen die Testkopien im Eingang und unvollständige Übertragungen nach der Sichtung manuell. Ausgewählte Downloads und Bearbeitungen können für die genannten Zwecke im Archiv bleiben, solange sie dafür erforderlich sind und die rechtlichen Voraussetzungen vorliegen. Die Laufzeit der Lizenz allein rechtfertigt keine unbegrenzte Speicherung personenbezogener Daten.</p>
 <p>Wir speichern Clip-ID, Zeitpunkt, Wortlaut, Version und deine Auswahl als Nachweis der Freigabe. Der Nachweis bleibt während der Nutzung und danach nur soweit zur Erfüllung von Nachweispflichten oder zur Klärung von Rechtsansprüchen erforderlich gespeichert (Art. 6 Abs. 1 Buchst. c in Verbindung mit Art. 7 Abs. 1 und Art. 6 Abs. 1 Buchst. f DSGVO). Die Angaben werden nicht öffentlich angezeigt.</p>
 <h3>Deine Rechte und Kontakt für gefilmte Personen</h3>
 <p>Auch wenn dich jemand anderes gefilmt hat, kannst du dich direkt an uns wenden. Die Aufnahme stammt dann von einem Gast des Abends. Nenne möglichst die Clipnummer oder beschreibe den Zeitpunkt und die Szene. Sende keine sensiblen Daten über Instagram.</p>
@@ -116,7 +122,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script><script>
 const $=id=>document.getElementById(id),root='https://qgonbhgryxfdzwiuwolj.supabase.co',ticket=location.hash.slice(3),say=t=>$('msg').textContent=t
 let auth='',studioRequest=null
-if(window.frameElement?.id==='pfTransferFrame'&&location.search==='?studio=5'){
+if(window.frameElement?.id==='pfTransferFrame'&&['?studio=5','?studio=16'].includes(location.search)){
  window.frameElement.dispatchEvent(new Event('pf-transfer-ready',{bubbles:true}))
  studioRequest=window.frameElement.transferRequest
 }
@@ -126,8 +132,11 @@ async function api(a,body=null,t=ticket){
  if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Bitte Verbindung oder Anmeldung prüfen.')
  return r.headers.has('x-ext')?r:r.json()
 }
-async function guestPoster(pass=ticket,place="qr",saveButton="posterSave"){
- const url=location.origin+location.pathname+'#g='+pass
+let guestEvent=null;
+const legacyPoster={id:'legacy',name:'Feuerabend · 26.12.2026',createdAt:'2026-12-26T00:00:00+01:00',end:'2027-01-03T11:10:00Z'};
+const guestLink=(pass,e)=>location.origin+location.pathname+(e?.id&&e.id!=='legacy'?'?v=16':'')+'#g='+pass;
+async function guestPoster(pass=ticket,place="qr",saveButton="posterSave",ev=guestEvent||legacyPoster,valid=()=>true){
+ const url=guestLink(pass,ev)
  const q=qrcode(0,'M');q.addData(url);q.make()
  const c=document.createElement('canvas');c.width=1080;c.height=1740
  const ctx=c.getContext('2d')
@@ -156,8 +165,9 @@ async function guestPoster(pass=ticket,place="qr",saveButton="posterSave"){
  icon.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(phoenix))
  await icon.decode()
  ctx.drawImage(icon,220,125,640,324)
- label('Unser Feuer.',515,'90px Georgia, serif','#fff3df')
- label('Dein Blick.',610,'italic 98px Georgia, serif','#ffad64')
+ label(ev.name,472,'bold 34px Arial, sans-serif','#ffc187',1)
+ label('Unser Feuer.',545,'90px Georgia, serif','#fff3df')
+ label('Dein Blick.',630,'italic 98px Georgia, serif','#ffad64')
  const n=q.getModuleCount(),m=Math.floor(876/(n+9)),w=n*m,x=(1080-w)/2,y=1090-w/2
  box(x-5*m-5,y-5*m-5,w+10*m+10,w+10*m+10,52,'#ffb269')
  box(x-5*m,y-5*m,w+10*m,w+10*m,47,'#fffaf0')
@@ -173,12 +183,13 @@ async function guestPoster(pass=ticket,place="qr",saveButton="posterSave"){
  box(u+2*m,v+2*m,3*m,3*m,.6*m,'#87300e')
  }
  label('Scannen & Video hochladen',1605,'bold 49px Arial, sans-serif','#fff2dd')
- label('Ohne Anmeldung  ·  bis 03.01.2027 um 12:10 Uhr',1670,'32px Arial, sans-serif','#ffc187')
+ label('Ohne Anmeldung  ·  bis '+localDate(ev.end)+' Uhr',1670,'32px Arial, sans-serif','#ffc187')
  const png=c.toDataURL('image/png'),im=new Image()
  im.alt='Phoenix Flames – QR-Code zum Video-Upload';im.src=png
+ if(!valid())return;
  $(place).replaceChildren(im)
  $(saveButton).hidden=false
- $(saveButton).onclick=()=>{const a=document.createElement('a');a.download='Phoenix-Flames-Feuerabend-QR.png';a.href=png;a.click()}
+ $(saveButton).onclick=()=>{const a=document.createElement('a');a.download='Phoenix-Flames-'+(ev.name.replace(/[^\p{L}\p{N}-]+/gu,'-').replace(/^-|-$/g,'').slice(0,70)||'Event')+'-QR.png';a.href=png;a.click()}
 }
 
 function code(el,url){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createImgTag(8,32,'QR-Code')}
@@ -199,7 +210,7 @@ function btn(p,s,f){const el=document.createElement('button');el.textContent=s;e
   panel.hidden=true;button.textContent='Vorschau ▶';
  }
  const studioFrame=()=>studioRequest&&window.frameElement?.transferState?window.frameElement:null;
- const clipKey=x=>JSON.stringify([String(x.id),String(x.date),Number(x.size),String(x.proof?.clipId||'')]);
+ const clipKey=x=>{const fields=[String(x.id),String(x.date),Number(x.size),String(x.proof?.clipId||'')];return JSON.stringify(eventId(x)==='legacy'?fields:[eventId(x),...fields]);};
  function inboxSessionCurrent(){const f=studioFrame();return !f||f.transferIsCurrent?.()===true;}
  async function showInboxPreview(x,panel,video,button){
   if(inboxBusy)return;
@@ -208,7 +219,7 @@ function btn(p,s,f){const el=document.createElement('button');el.textContent=s;e
   panel.hidden=false;button.textContent='Vorschau schließen ×';video.hidden=true;
   const hint=panel.querySelector('small');hint.textContent='Geschützte Vorschau wird geladen …';
   try{
-   const r=await api('get&id='+encodeURIComponent(x.id));
+   const r=await api('get&id='+encodeURIComponent(x.id)+eventQuery(x));
    const type=inboxMime(r.headers.get('x-ext')),blob=await r.blob();
    if(generation!==inboxPreviewGeneration||!inboxSessionCurrent())return;
    if(!type||blob.size!==Number(x.size)||blob.size<16||blob.size>45000000)throw Error('Videodatei unvollständig oder ungültig.');
@@ -237,7 +248,7 @@ function btn(p,s,f){const el=document.createElement('button');el.textContent=s;e
   let snapshot;
   const update=()=>{
    snapshot=frame.transferState(key);
-   const options=[new Option('Ohne Zuordnung',''),...snapshot.events.map(e=>new Option(e.name,e.id))];
+   const options=[...(snapshot.remote?[new Option('Automatisch · '+snapshot.remote.name,'__transfer_auto__')]:[]),new Option('Ohne Zuordnung',''),...snapshot.events.map(e=>new Option(e.name,e.id))];
    event.replaceChildren(...options);event.value=snapshot.event;
    state.textContent=(snapshot.editor?'✓ Im aktiven Schnitt':snapshot.reference?'Medienreferenz im Schnitt':'Noch nicht im aktiven Schnitt')+' · '+(snapshot.cloud?'✓ Team Cloud':snapshot.cloudChecked?'Nicht in Team Cloud':'Cloud-Übernahme nicht bestätigt');
    editor.textContent=snapshot.editor?'Schnittstudio öffnen ↗':'Ins Schnittstudio übernehmen ↗';
@@ -263,17 +274,68 @@ function btn(p,s,f){const el=document.createElement('button');el.textContent=s;e
   event.onchange=async()=>{try{event.disabled=true;await frame.transferAssign(key,event.value);say('Veranstaltung zugeordnet.');}catch(e){say(e.message)}finally{event.disabled=false;try{update()}catch{}}};
   update();
  }
+let eventRegistry=[],eventFilter='all',selectedEvent='',allClips=[],lastList=null,eventBusy=false,qrGeneration=0;
+const eventId=x=>String(x?.event||'legacy');
+const eventQuery=x=>'&event='+encodeURIComponent(eventId(x));
+const localDate=value=>new Date(value).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'});
+const eventStatus=e=>e.disabled?'Deaktiviert':e.stopped||Date.parse(e.end)<=Date.now()?'Abgelaufen':'Aktiv';
+const eventActive=e=>e&&eventStatus(e)==='Aktiv';
+const currentEvent=()=>eventRegistry.find(e=>e.id===selectedEvent);
+function clearEventQR(){qrGeneration++;$('cardArea').hidden=true;$('eventQR').replaceChildren();$('saveCard').onclick=null;$('copyGuest').onclick=null;$('showCard').textContent='QR-Karte anzeigen';}
+function renderEventPicker(){
+ const sel=$('eventSelect'),filter=$('eventFilter');sel.replaceChildren();filter.replaceChildren(new Option('Alle Veranstaltungen','all'));
+ for(const group of ['Aktiv','Abgelaufen','Deaktiviert']){
+  const optgroup=document.createElement('optgroup');optgroup.label=group;
+  for(const e of eventRegistry.filter(e=>eventStatus(e)===group)){
+   const label=e.name+' · '+eventStatus(e);optgroup.append(new Option(label,e.id));filter.append(new Option(label,e.id));
+  }
+  if(optgroup.children.length)sel.append(optgroup);
+ }
+ if(!eventRegistry.some(e=>e.id===selectedEvent))selectedEvent=eventRegistry.find(eventActive)?.id||eventRegistry[0]?.id||'';
+ sel.value=selectedEvent;
+ if(eventFilter!=='all'&&!eventRegistry.some(e=>e.id===eventFilter))eventFilter='all';
+ filter.value=eventFilter;renderSelectedEvent();
+}
+function renderSelectedEvent(){
+ clearEventQR();const e=currentEvent();
+ $('eventTime').textContent=e?eventStatus(e)+' · bis '+localDate(e.end)+' Uhr':'Keine Veranstaltung';
+ $('eventTime').className=eventActive(e)?'eventActive':'eventEnded';
+ $('showCard').disabled=!eventActive(e)||eventBusy;$('stop').hidden=!eventActive(e);$('stop').disabled=eventBusy;
+}
+$('eventSelect').onchange=()=>{selectedEvent=$('eventSelect').value;renderSelectedEvent()};
+$('eventFilter').onchange=()=>{eventFilter=$('eventFilter').value;closeInboxPreview();renderClips()};
+$('eventCreate').onsubmit=async e=>{
+ e.preventDefault();if(eventBusy||inboxBusy)return;
+ const name=$('eventName').value.trim(),days=Number($('eventDays').value);
+ if(!name||name.length>100||!Number.isInteger(days)||days<1||days>30)return say('Name und Gültigkeit (1–30 Tage) prüfen.');
+ eventBusy=true;$('createQR').disabled=true;
+ try{
+  say('Veranstaltungslink wird erstellt …');
+  const data=await api('create-event&name='+encodeURIComponent(name)+'&days='+days);
+  selectedEvent=data.event.id;eventFilter='all';
+  const frame=studioFrame();let localWarning='';
+  if(frame?.transferLinkEvent)try{frame.transferLinkEvent(data.event.id,data.event.name)}catch{localWarning=' Lokale Zuordnung wird beim Import erneut angeboten.'}
+  $('eventName').value='';$('eventDays').value='7';
+  await refresh();
+  $('eventSettings').open=false;
+  say('QR-Code erstellt.'+localWarning);
+  if(eventActive(currentEvent()))await $('showCard').onclick();
+ }catch(e){say(e.message)}finally{eventBusy=false;$('createQR').disabled=false;if(currentEvent()){$('showCard').disabled=!eventActive(currentEvent());$('stop').disabled=false}}
+};
 async function refresh(){
  if(inboxBusy)return;closeInboxPreview();
- const d=await api('list');say('')
- $('showCard').disabled=d.stopped
- $('eventTime').textContent=d.stopped?'Annahme beendet':'Annahme bis 03.01., 12:10 Uhr'
- if(d.stopped)$('cardArea').hidden=true
- $('login').hidden=true;$('box').hidden=false;$('stop').hidden=d.stopped
- $('list').textContent=d.clips.length+' Videos fertig · '+Math.max(0,(d.reserved??d.clips.length)-d.clips.length)+' unvollständig · '+mb(d.remaining??150000000)+' frei · '+(d.stopped?'beendet':'aktiv')
- for(const x of d.clips){
+ const d=await api('list-all');
+ if(!Array.isArray(d.events)||!Array.isArray(d.clips)||d.clips.length>10)throw Error('Posteingang ungültig.');
+ eventRegistry=d.events;allClips=d.clips;lastList=d;
+ $('login').hidden=true;$('box').hidden=false;renderEventPicker();renderClips();
+}
+function renderClips(){
+ const d=lastList;if(!d)return;
+ const clips=allClips.filter(x=>eventFilter==='all'||eventId(x)===eventFilter);
+ $('list').textContent=clips.length+' Videos · '+Math.max(0,d.reserved-allClips.length)+' unvollständig (gesamt) · '+mb(d.remaining)+' gesamt frei';
+ for(const x of clips){
  const p=document.createElement('article');p.className='inboxClip';$('list').append(p);
- const title=document.createElement('h2');title.textContent='Clip '+x.id;const meta=document.createElement('small');meta.textContent=mb(x.size)+' · '+new Date(x.date).toLocaleString('de-DE');p.append(title,meta);
+ const title=document.createElement('h2');title.textContent='Clip '+x.id;const meta=document.createElement('small');meta.textContent=(x.eventName||legacyPoster.name)+' · '+mb(x.size)+' · '+localDate(x.date);p.append(title,meta);
  const panel=document.createElement('div');panel.className='inboxPreview';panel.hidden=true;
  const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label','Geschützte Vorschau Clip '+x.id);
  const hint=document.createElement('small');panel.append(video,hint);
@@ -288,10 +350,10 @@ async function refresh(){
  const a=document.createElement('a');a.download=proof.clipId+'-Freigabe.json'
  a.href=URL.createObjectURL(new Blob([JSON.stringify(proof,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  })
- btn(p,'Video herunterladen ↓',()=>save('get&id='+x.id,proof?.clipId))
+ btn(p,'Video herunterladen ↓',()=>save('get&id='+encodeURIComponent(x.id)+eventQuery(x),proof?.clipId))
  btn(p,'Einmal-Link erstellen · 1 Stunde',async()=>{
  if(!confirm('Ist die Weitergabe an den vorgesehenen Empfänger gesondert erlaubt?'))return
- const {secret}=await api('share&id='+x.id),url=location.href.split('#')[0]+'#d='+secret
+ const {secret}=await api('share&id='+encodeURIComponent(x.id)+eventQuery(x)),url=location.href.split('#')[0]+'#d='+secret
  const div=document.createElement('div');p.append(div);code(div,url)
  btn(div,'Download-Link kopieren',async()=>{await navigator.clipboard.writeText(url);say('Kopiert.')})
  btn(div,'Diesen Link widerrufen',async()=>{const r=await api('revoke',null,secret);if(r.ok)div.remove();say(r.ok?'Widerrufen.':'Bereits genutzt oder Fehler.')})
@@ -305,17 +367,26 @@ $('login').onsubmit=async e=>{
  auth=(await r.json()).access_token;say('');await refresh()
 }
 $('showCard').onclick=async()=>{
- if(!$('cardArea').hidden){$('cardArea').hidden=true;$('showCard').textContent='QR-Karte anzeigen';return}
- $('showCard').disabled=true
+ if(!$('cardArea').hidden){clearEventQR();return}
+ const e=currentEvent();if(!eventActive(e))return say('Annahme beendet.');
+ const generation=++qrGeneration;$('showCard').disabled=true;
  try{
- const data=await api('event')
- await guestPoster(data.guest,'eventQR','saveCard')
- $('copyGuest').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+'#g='+data.guest);say('Gastlink kopiert.')}
- $('cardArea').hidden=false;$('showCard').textContent='QR-Karte ausblenden'
- }finally{$('showCard').disabled=false}
-}
-$('reload').onclick=refresh
-$('stop').onclick=async()=>{if(confirm('Alle weiteren Uploads für diesen Abend stoppen?')){const r=await api('stop');await refresh();if(!r.ok&&!$('stop').hidden)say('Annahme konnte nicht gestoppt werden.')}}
+  const data=await api('event&event='+encodeURIComponent(e.id));
+  if(generation!==qrGeneration||currentEvent()?.id!==e.id)return;
+  await guestPoster(data.guest,'eventQR','saveCard',data.event||e,()=>generation===qrGeneration&&currentEvent()?.id===e.id);
+  if(generation!==qrGeneration||currentEvent()?.id!==e.id)return;
+  $('copyGuest').onclick=async()=>{await navigator.clipboard.writeText(guestLink(data.guest,data.event||e));say('Gastlink kopiert.')};
+  $('cardArea').hidden=false;$('showCard').textContent='QR-Karte ausblenden';
+ }catch(e){say(e.message)}finally{if(generation===qrGeneration)$('showCard').disabled=!eventActive(currentEvent())||eventBusy;}
+};
+$('reload').onclick=()=>refresh().catch(e=>say(e.message));
+$('stop').onclick=async()=>{
+ const e=currentEvent();if(eventBusy||inboxBusy||!eventActive(e))return;
+ if(!confirm('Upload-Annahme für „'+e.name+'“ endgültig beenden? Andere Veranstaltungen und empfangene Videos bleiben erhalten.'))return;
+ eventBusy=true;$('stop').disabled=true;
+ try{const r=await api('stop&event='+encodeURIComponent(e.id));if(!r.ok)throw Error('Annahme konnte nicht gestoppt werden.');await refresh();say('Annahme beendet. Videos bleiben erhalten.');}
+ catch(e){say(e.message)}finally{eventBusy=false;$('stop').disabled=false;$('showCard').disabled=!eventActive(currentEvent());}
+};
 $('get').onclick=()=>save('redeem')
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(location.href);say('Gastlink kopiert.')}
 
@@ -331,7 +402,7 @@ function celebrate(slot){
  $('msg').textContent=''
  $('panel').hidden=$('intro').hidden=true
  $('thanks').hidden=false
- $('receipt').textContent='26.12.2026 · CLIP '+String(slot).padStart(2,'0')+' · R1'
+ $('receipt').textContent=(guestEvent?.name||legacyPoster.name)+' · CLIP '+String(slot).padStart(2,'0')+' · R1'
  $('guest').classList.add('won')
  $('thanks').focus({preventScroll:true})
  window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})
@@ -366,7 +437,12 @@ function resetPreview(){
 const chunk=5000000,mb=n=>(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+' MB'
 let remaining=150000000,busy=false,available=false
 async function statusCheck(){
- const d=await api('status')
+ const d=await api('status');
+ guestEvent=d.event||legacyPoster;
+ $('info').textContent=guestEvent.name;
+ $('legalEvent').textContent=guestEvent.name;
+ $('legalEnd').textContent='Die Annahme endet am '+localDate(guestEvent.end)+' Uhr deutscher Zeit.';
+ $('guestDeadline').textContent='Bis '+localDate(guestEvent.end)+' Uhr · Tab beim Senden offen lassen.';
  remaining=d.remaining??150000000
  $('count').textContent=d.left&&remaining?d.left+' von 10 Plätzen frei · '+mb(remaining)+' übrig':'Voll · Nur begonnene Uploads fortsetzen'
  available=true
@@ -390,7 +466,7 @@ let lastKey,lastFile
 async function session(f){
  if(lastFile===f)return lastKey
  const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('')
- const name='pfR1-'+hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))
+ const name='pfR1-'+(guestEvent?.id&&guestEvent.id!=='legacy'?guestEvent.id+'-':'')+hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))
  let key=hex(crypto.getRandomValues(new Uint8Array(32)))
  try{key=sessionStorage.getItem(name)||key;sessionStorage.setItem(name,key)}catch{}
  lastFile=f;lastKey=key
@@ -450,7 +526,7 @@ $('send').onclick=async()=>{
  say(e.message==='Failed to fetch'?'Verbindung unterbrochen. Bitte erneut versuchen.':e.message)
  }finally{$('guest').classList.remove('sending');$('personal').disabled=$('grant').disabled=$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
 }
-if(location.hash.startsWith('#g=')){$('guest').hidden=false;statusCheck();guestPoster().catch(()=>code($('qr'),location.href))}
+if(location.hash.startsWith('#g=')){$('guest').hidden=false;statusCheck().then(()=>guestPoster().catch(()=>code($('qr'),guestLink(ticket,guestEvent)))).catch(e=>{say(e.message);$('send').disabled=true})}
 else if(location.hash.startsWith('#d='))$('download').hidden=false
 else {
  $('admin').hidden=false

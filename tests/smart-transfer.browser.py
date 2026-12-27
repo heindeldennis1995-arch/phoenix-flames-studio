@@ -39,8 +39,11 @@ def run():
     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=blue:s=160x240:r=24','-t','1','-c:v','libvpx-vp9','-b:v','100k','-an','-y',str(second)],check=True)
     data2=second.read_bytes()
     date='2026-12-27T15:00:00.000Z'
+    eventid='a'*32
+    event2='b'*32
+    events=[{'id':'legacy','name':'Feuerabend · 26.12.2026','createdAt':'2026-12-26T00:00:00Z','end':'2027-01-03T11:10:00Z','disabled':False,'stopped':False},{'id':eventid,'name':'Event Automatik','createdAt':date,'end':'2030-01-04T15:00:00Z','disabled':False,'stopped':False},{'id':event2,'name':'Vergangenes Event','createdAt':date,'end':'2026-12-26T15:00:00Z','disabled':False,'stopped':True}]
     proof={'terms':{'version':'PF-2026-12-26-R1'},'acceptedAt':date,'clipId':'TEST-A','accepted':{'rights':True,'license':True,'consent':True,'personal':False}}
-    clips=[{'id':'1','date':date,'size':len(data),'proof':proof},{'id':'2','date':date,'size':len(data),'proof':{**proof,'clipId':'TEST-B'}},{'id':'3','date':date,'size':len(data)},{'id':'4','date':date,'size':len(data2),'proof':{**proof,'clipId':'TEST-D'}}]
+    clips=[{'id':'1','date':date,'size':len(data),'proof':proof},{'id':'2','date':date,'size':len(data),'proof':{**proof,'clipId':'TEST-B'}},{'id':'3','date':date,'size':len(data)},{'id':'1','event':eventid,'eventName':'Event Automatik','date':date,'size':len(data2),'proof':{**proof,'clipId':'TEST-D'}}]
     index=(ROOT/'index.html').read_text()
     anchor=" document.addEventListener('pf-transfer-ready',ev=>{"
     assert index.count(anchor)==1
@@ -63,15 +66,26 @@ def run():
           if name=='release.json':return r.fulfill(status=200,content_type='application/json',body=(ROOT/'release.json').read_text())
         if '/functions/v1/pf-transfer-dec26?' in url:
           from urllib.parse import urlparse,parse_qs
-          a=parse_qs(urlparse(url).query).get('a',[''])[0]
+          params=parse_qs(urlparse(url).query);a=params.get('a',[''])[0]
           auth=req.headers.get('authorization')=='Bearer TEST-OWNER-ONLY'
           headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-expose-headers':'x-ext','cache-control':'no-store'}
           if req.method=='OPTIONS':return r.fulfill(status=204,headers=headers)
+          if a=='status' and req.headers.get('x-ticket')=='f'*64:return r.fulfill(status=200,headers=headers,json={'event':events[1],'left':6,'remaining':149999999,'version':'PF-2026-12-26-R1'})
           if not auth or mode['deny']:return r.fulfill(status=403,headers=headers,json={'error':'Nicht berechtigt'})
-          if a=='list':return r.fulfill(status=200,headers=headers,json={'clips':clips,'reserved':4,'remaining':150000000-len(data)*3-len(data2),'stopped':False})
+          if a=='list-all':return r.fulfill(status=200,headers=headers,json={'events':events,'clips':clips,'reserved':4,'remaining':150000000-len(data)*3-len(data2),'left':6})
+          if a=='create-event':
+            event={'id':'c'*32,'name':params['name'][0],'createdAt':date,'end':'2030-01-03T15:00:00Z','disabled':False,'stopped':False}
+            assert params['days']==['7'];events.append(event)
+            return r.fulfill(status=200,headers=headers,json={'event':event})
+          if a=='event':
+            e=next(x for x in events if x['id']==params['event'][0])
+            return r.fulfill(status=200,headers=headers,json={'event':e,'guest':'f'*64})
+          if a=='stop':
+            e=next(x for x in events if x['id']==params['event'][0]);e['disabled']=e['stopped']=True
+            return r.fulfill(status=200,headers=headers,json={'ok':True})
           if a=='get':
             mode['gets']+=1
-            payload=data2 if parse_qs(urlparse(url).query).get('id')==['4'] else data
+            payload=data2 if params.get('event')==[eventid] else data
             return r.fulfill(status=200,headers={**headers,'x-ext':'webm'},content_type='application/octet-stream',body=payload[:-1] if mode['bad_size'] else payload)
         return r.abort()
       context.route('**/*',route)
@@ -92,6 +106,27 @@ def run():
       f.locator('#box').wait_for(state='visible')
       cards=f.locator('.inboxClip')
       assert cards.count()==4
+      f.locator('#eventSettings summary').click()
+      assert f.locator('#eventDays').input_value()=='7'
+      f.locator('#eventName').fill('Neuer Feuerabend')
+      f.locator('#createQR').click()
+      f.locator('#eventQR img').wait_for(state='visible',timeout=20000)
+      assert f.locator('#eventSelect').input_value()=='c'*32
+      assert page.evaluate("window.pfUnified.transferEvents().some(e=>e.name==='Neuer Feuerabend')")
+      with page.expect_download() as downloaded:
+        f.locator('#saveCard').click()
+      assert downloaded.value.suggested_filename.endswith('-QR.png')
+      assert downloaded.value.path().stat().st_size>10000
+      f.locator('#stop').click()
+      f.locator('#eventTime').get_by_text('Deaktiviert',exact=False).wait_for()
+      assert f.locator('#showCard').is_disabled()
+      assert not events[1]['disabled']
+      f.locator('#eventFilter').select_option(eventid)
+      assert cards.count()==1
+      assert cards.nth(0).locator('select').input_value()=='__transfer_auto__'
+      f.locator('#eventFilter').select_option('all')
+      assert cards.count()==4
+      print('PASS create 7-day event, actual QR PNG download, disable only selected event, active/expired management and event filtering')
       card=cards.nth(0)
       card.get_by_role('button',name='Vorschau ▶').click()
       card.locator('video').wait_for(state='visible')
@@ -174,6 +209,9 @@ def run():
       cards.nth(3).get_by_role('button',name='✓ In Team Cloud übernommen').wait_for(timeout=90000)
       assert page.evaluate("window.__pfTestStats.db.length")==2
       assert page.evaluate("window.__pfTestStats.db.some(r=>r.path==='winner.webm')")
+      assert page.evaluate("window.pfUnified.transferEvents().some(e=>e.name==='Event Automatik')")
+      auto_id=page.evaluate("window.pfUnified.transferEvents().find(e=>e.name==='Event Automatik').id")
+      assert page.evaluate("JSON.parse(localStorage.getItem('pf-unified-projects-v1')).mediaEvents")['cloud:00000000-0000-4000-8000-000000000099']==auto_id
       print('PASS simultaneous cloud race: verify existing winner, no duplicate database row')
       # Expired/changed studio session invalidates preview and hides inbox.
       cards.nth(0).get_by_role('button',name='Vorschau ▶').click()
@@ -182,6 +220,12 @@ def run():
       f.locator('#box').wait_for(state='hidden',timeout=5000)
       assert cards.nth(0).locator('video').get_attribute('src') is None
       print('PASS session invalidation removes preview and hides inbox')
+      guest=context.new_page();guest.goto(SITE+'abend.html?v=16#g='+'f'*64,wait_until='domcontentloaded')
+      guest.locator('#info').get_by_text('Event Automatik',exact=True).wait_for()
+      assert '2030' in guest.locator('#guestDeadline').inner_text()
+      assert guest.locator('#send').is_enabled()
+      assert guest.locator('#admin').is_hidden()
+      print('PASS guest screen receives authoritative event name and expiry')
       assert not errors,errors
       print('PASS no page errors')
       browser.close()
