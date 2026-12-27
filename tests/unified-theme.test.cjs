@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const dir=path.join(__dirname,'..');
+const pages=['index.html','abend.html','cache.html'].map(n=>fs.readFileSync(path.join(dir,n),'utf8'));
+const palette=pages.map(s=>s.match(/<style id="pfFireUnified">(:root\{[^}]+\})/)[1]);
+assert.equal(palette[0],palette[1]);assert.equal(palette[0],palette[2]);
+assert.match(palette[0],/#0e0c11/);assert.match(palette[0],/#ffb36b/);
+const studio=pages[0];assert.match(studio,/pfFireUnified/);assert.match(studio,/--pf-ui-accent:var\(--f-accent/);
+const start=studio.indexOf("const defaults={accent:'#FFB36B'"),end=studio.indexOf('const items=',start);
+const pref=studio.slice(start,end)+';result=cfg;';
+const run=x=>{const c={localStorage:{getItem:()=>JSON.stringify(x)},result:null};vm.createContext(c);vm.runInContext(pref,c);return JSON.parse(JSON.stringify(c.result));};
+const old={accent:'#D8AA55',bg:'#141518',panel:'#23252B',radius:16,scale:125,collapsed:true};let r=run(old);assert.equal(r.accent,'#FFB36B');assert.equal(r.radius,16);assert.equal(r.scale,125);assert.equal(r.collapsed,true);
+const custom={...old,accent:'#123456'};assert.deepEqual(run(custom),custom);
+console.log('PASS: identical palette tokens across studio, transfer and cache utility; default migration preserves settings, custom colour preferences untouched.');
