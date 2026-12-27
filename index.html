@@ -7219,7 +7219,7 @@ let popup=null,raf=0;function mirror(){if(!popup||popup.closed){popup=null;raf=0
 const old=d.querySelector('.pf-brand-nav');if(old){const menu=d.createElement('details');menu.id='fLegacyLinks';menu.innerHTML='<summary>Weitere Bereiche</summary>';for(const a of old.querySelectorAll('a')){if(/Projekt Review|Project Review|Website/i.test(a.textContent)){const b=d.createElement('button');b.type='button';b.textContent=a.textContent.trim();b.onclick=()=>a.click();menu.append(b)}}q('fNav')?.append(menu)}const w=d.querySelector('.workspace');const key='pf-recovery-panels';if(w){try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&typeof saved.left==='boolean'&&typeof saved.right==='boolean')window.pf206Panels?.set(saved.left,saved.right)}catch{}new MutationObserver(()=>{try{localStorage.setItem(key,JSON.stringify({left:!w.classList.contains('pf16-hide-left'),right:!w.classList.contains('pf16-hide-right')}))}catch{}resize()}).observe(w,{attributes:true,attributeFilter:['class']});}const audio=q('pf67audio');if(audio){const dest=d.createElement('details');dest.innerHTML='<summary>Audio-Inspektor · J-/L-Cut</summary>';editor?.prepend(dest);if(editor)dest.append(audio);const b=d.createElement('button');b.type='button';b.textContent='J-/L-Cut';b.onclick=()=>{window.pf206Panels?.set(!w.classList.contains('pf16-hide-left'),true);dest.open=true;audio.open=true;dest.scrollIntoView({block:'nearest'})};d.querySelector('.pf181bar')?.append(b)}window.pfPreview11={fit,resize};})();</script><style id="pfUnifiedCSS">#fHome .uHero,#uCloudManager .uHero{padding:24px;background:linear-gradient(120deg,var(--f-panel),#30271a);border-radius:var(--f-radius)}#uCloudManager .uHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px}#uCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.uCard{background:var(--f-panel);border-radius:16px;overflow:hidden;padding:14px;min-width:0}.uVisual{aspect-ratio:16/9;background:radial-gradient(ellipse at center,#594326,#101114 75%);display:grid;place-content:center;text-align:center;gap:8px;color:var(--f-accent)}.uVisual{position:relative;overflow:hidden}.uVisual img{position:absolute;inset:0}.uVisual small{position:relative;z-index:1;background:#141518cc;padding:4px 8px;border-radius:6px;align-self:end}.uVisual span{font-size:32px}.uActions{display:flex;gap:8px;flex-wrap:wrap}.uCard h3{margin:12px 0 4px}.uCard p{margin:4px 0}.uCard details{margin-top:10px}#uStatus{color:var(--f-accent)}#uSearch{max-width:320px}.uCard label{display:grid;gap:4px;margin-top:12px}.uCard select{width:100%;min-width:0}.uMediaRef{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid #ffffff15;overflow-wrap:anywhere}.uEventCard{min-height:54px;text-align:left}.uEventCard[aria-pressed=true]{border-color:var(--f-accent);color:var(--f-accent)}#uCards{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1250px){#uCards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#uCards{grid-template-columns:minmax(0,1fr)}#uSearch{max-width:100%}.uActions button,.uActions select{min-height:44px}}.pf181bar{position:sticky!important;top:0;z-index:5;background:var(--f-panel,#23252B)}@media(min-width:1100px){body.pfFoundation #fStage{height:clamp(160px,36dvh,560px)}} 
 #uCloudManager{grid-column:1/-1;min-width:0;padding:16px;background:var(--f-bg);border-radius:var(--f-radius);margin-bottom:16px}#uCloudManager button{min-height:40px}#uCloudManager .primary{background:var(--f-accent);color:#141518}.uHomeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:16px}.uHomeGrid h2{margin:8px 0}.uHomeGrid button{margin:4px 0}.uHomeGrid p{overflow-wrap:anywhere}
 .uCompactProjects{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}.uCompactProjects h2{flex:1 1 160px;margin:0!important}.uCompactProjects .uActions{display:flex!important;flex:1 1 220px;align-items:center;gap:8px}.uCompactProjects input{min-width:100px!important;width:auto!important;flex:1}.uCompactProjects>button{width:auto!important;flex:0 0 auto}.uCompactProjects details{flex:0 0 auto}.uCompactProjects select{max-width:180px}.uCompactProjects summary{cursor:pointer}
-</style><script id="pfUnifiedJS">(()=>{'use strict';const d=document,q=x=>d.getElementById(x),home=q('fHome');if(!home)return;document.documentElement.dataset.pfStudioVersion='2.0.10.4-live.19';d.title='Phoenix Flames Studio V2.0.10.4 · Live 1.19 Kompakt';
+</style><script id="pfUnifiedJS">(()=>{'use strict';const d=document,q=x=>d.getElementById(x),home=q('fHome');if(!home)return;document.documentElement.dataset.pfStudioVersion='2.0.10.4-live.19';d.title='Phoenix Flames Studio V2.0.10.4 · Live 1.19 Clean Studio';
 const key='pf-unified-projects-v1';let db={projects:[],events:[],active:null};let error='',head=null;try{head=localStorage.getItem(key);const v=JSON.parse(head);if(v&&Array.isArray(v.projects)&&Array.isArray(v.events))db=v}catch(e){error=e.message}let filter='',eventFilter='',projectScope='active',working=false,bound=null,sortMode='recent';const clone=x=>JSON.parse(JSON.stringify(x));const id=()=>crypto.randomUUID?.()||String(Date.now())+Math.random();
 function persist(next){if(localStorage.getItem(key)!==head)throw Error('Projektverwaltung wurde in einem anderen Fenster geändert. Bitte neu laden; aktueller Schnitt bleibt erhalten.');const raw=JSON.stringify(next);localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('Lokale Projektsicherung nicht bestätigt.');head=raw;db=next}function current(){return clone(projectData())}function capture(next){const data=current();validateProject(data);let p=next.projects.find(p=>p.id===bound);if(p?.deletedAt)throw Error('Gelöschtes Projekt kann nicht überschrieben werden.');if(!p){p={id:id(),event:'',favorite:false,versions:[]};next.projects.push(p);next.active=p.id}p.snapshot=data;p.name=data.name;p.updated=Date.now();try{const c=d.getElementById('canvas');if(c&&media.some(m=>m.url)&&segments.length){const thumb=d.createElement('canvas');thumb.width=320;thumb.height=180;const g=thumb.getContext('2d');const k=Math.min(320/c.width,180/c.height);g.drawImage(c,(320-c.width*k)/2,(180-c.height*k)/2,c.width*k,c.height*k);p.thumbnail=thumb.toDataURL('image/jpeg',.65)}}catch{}return p}
 function save(checkpoint=false,label=null){if(busy||playing||sourceImport||pf2214RestoreGate.held)throw Error('Laufenden Vorgang zuerst beenden.');const next=clone(db),p=capture(next);if(checkpoint){const v={id:id(),time:Date.now(),snapshot:clone(p.snapshot)};if(label!==null)v.label=versionLabel19(label);p.versions.push(v);}persist(next);bound=p.id;return p}
@@ -7306,7 +7306,7 @@ transferAssign:(hash,cloud,event)=>{
  persist(next);render();
 }};})();</script><style id="pf203DiagnosticsCSS">#pf203Diagnostics{width:min(920px,94vw);max-height:88dvh;overflow:auto;background:var(--f-bg,#141518);color:inherit;border:1px solid var(--f-accent,#D8AA55);border-radius:16px;padding:20px}#pf203Diagnostics::backdrop{background:#000b}#pf203Diagnostics header{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px}#pf203Diagnostics[open]{display:block}#pf203Diagnostics:not([open]){display:none!important}</style><script id="pf203DiagnosticsJS">(()=>{'use strict';const d=document,nav=d.getElementById('fNav');if(!nav)return;const labs=['pfHybrid07Lab','pf08Lab'].map(id=>d.getElementById(id)).filter(Boolean);if(!labs.length)return;const panel=d.createElement('dialog');panel.id='pf203Diagnostics';panel.setAttribute('aria-label','Systemdiagnose');const header=d.createElement('header'),title=d.createElement('h2'),close=d.createElement('button');title.textContent='Systemdiagnose';close.type='button';close.textContent='Schließen';close.onclick=()=>panel.close();header.append(title,close);const note=d.createElement('p');note.textContent='Lokale Testlabore · keine echten Cloud-Übertragungen';panel.append(header,note);d.body.append(panel);for(const lab of labs)panel.append(lab);const b=d.createElement('button');b.type='button';b.textContent='⚙ Systemdiagnose';b.setAttribute('aria-label','Systemdiagnose öffnen');b.onclick=()=>{if(!panel.open)panel.showModal()};nav.append(b);panel.addEventListener('close',()=>b.focus());})();</script><script id="pfLiveDeployment">(()=>{
 'use strict';
-const version='2.0.10.4-live.19', revision=20, schema=1;
+const version='2.0.10.4-live.19', revision=21, schema=1;
 const d=document, nav=d.getElementById('fNav');
 if(!nav)return;
 const button=d.createElement('button'); button.type='button';button.textContent='↻ Studio-Updates';nav.append(button);
@@ -7920,6 +7920,123 @@ function refresh(){
  const sig=JSON.stringify([st.bound,st.versions,blocked,st.conflict]);if(versionSig!==sig){versionSig=sig;vs.textContent='Projektversionen · '+(st.versions?.length||0);list.replaceChildren();if(!st.versions?.length)list.append(E('small','Noch keine Versionen dieses Schnittprojekts.'));for(const v of st.versions||[]){const r=E('div',null,'pf19EditVersion'),info=E('div');info.append(E('strong',v.label||'Checkpoint'),E('small',new Date(v.time).toLocaleString('de-DE')+' · '+v.clips+' Clips'));const b=B('Als Kopie öffnen',()=>act(async()=>{const opened=await window.pfUnified.editingOpenVersion(v.id);if(opened)section.close();return opened;}));b.disabled=blocked||st.conflict;r.append(info,b);list.append(r);}}
 }
 d.addEventListener('pf67selection',refresh);const observer=new MutationObserver(()=>{if(toggle.getClientRects().length||section.open)refresh()});observer.observe(q('autosaveStatus'),{childList:true,characterData:true,subtree:true});refresh();setInterval(()=>{if(toggle.getClientRects().length||section.open)refresh()},1000);
+})();
+</script>
+<style id="pfCleanStudio19CSS">
+/* Only the editing workspace; other pages and existing theme preferences stay unchanged. */
+body.pfCleanEdit{--pfclean-line:color-mix(in srgb,var(--f-accent,#D8AA55) 24%,transparent);--pfclean-panel:var(--f-panel,#211C21);--pfclean-surface:color-mix(in srgb,var(--pfclean-panel) 65%,#111115);--pfclean-radius:10px}
+body.pfCleanEdit #pfPageIntro{display:none!important}
+body.pfCleanEdit #pf250Actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:6px!important;margin:0 0 6px!important;align-items:center!important;border:1px solid var(--pfclean-line)!important;background:var(--pfclean-surface)!important;border-radius:var(--pfclean-radius)!important}
+body.pfCleanEdit #pf250Actions>button{flex:0 1 auto!important;min-height:36px!important;min-width:0!important;padding:5px 10px!important;border-radius:8px!important;font-size:12px!important;white-space:normal!important}
+body.pfCleanEdit #pf250Actions>#pfCleanImport{background:var(--f-accent,#D8AA55)!important;color:#161310!important;font-weight:650}
+body.pfCleanEdit #pf250Actions>#pfCleanManage{margin-left:auto!important}
+body.pfCleanEdit #pf250Actions>#pf250Export,body.pfCleanEdit #pf250Actions>#pf250Share,body.pfCleanEdit #pf250Actions>#pf2260Autosave{display:none!important}
+body.pfCleanEdit #pf256SaveState{flex:1 1 200px!important;width:auto!important;min-width:0;font-size:11px!important;line-height:1.3!important;margin:0!important}
+body.pfCleanEdit #pf256SaveState.pfCleanNormal{display:none!important}
+body.pfCleanEdit #pf16Studio .projectbar{display:flex!important;padding:5px 3px!important;margin:0 0 6px!important;gap:6px!important;align-items:center!important;flex-wrap:wrap}
+body.pfCleanEdit .projectbar .projectname{flex:1 1 220px;min-width:0}
+body.pfCleanEdit .projectbar .projectname input{width:100%;max-width:380px;border-radius:8px!important;min-height:36px!important}
+body.pfCleanEdit .projectbar .projectname>span{display:none!important}
+body.pfCleanEdit .projectbar .projecttools{gap:5px!important;flex-wrap:wrap!important}
+body.pfCleanEdit .projectbar .projecttools>button{border-radius:8px!important;min-height:34px!important}
+body.pfCleanEdit #pf16Studio .pf16-controls{padding:5px 6px!important;gap:5px!important;margin:0 0 6px!important;border:1px solid var(--pfclean-line)!important;background:var(--pfclean-surface)!important;border-radius:var(--pfclean-radius)!important}
+body.pfCleanEdit .pf16-controls>button,body.pfCleanEdit .pf16-controls>details>summary{min-height:34px!important;border-radius:7px!important;font-size:12px!important;padding:5px 8px!important}
+body.pfCleanEdit .pfCleanFeedback summary{cursor:pointer;list-style-position:inside;color:var(--f-accent,#D8AA55);font-size:12px}
+body.pfCleanEdit .pfCleanFeedback[open]{flex:1 1 100%}
+body.pfCleanEdit .pfCleanFeedback .pf1844-dock{display:flex!important;flex-wrap:wrap!important;margin-top:6px}
+body.pfCleanEdit .workspace{gap:6px!important}
+body.pfCleanEdit .workspace>.library,body.pfCleanEdit .workspace>.editor,body.pfCleanEdit .workspace>.previewpanel{border:1px solid var(--pfclean-line)!important;border-radius:var(--pfclean-radius)!important;background:var(--pfclean-panel)!important;padding:8px!important;min-width:0!important}
+body.pfCleanEdit .workspace>.editor :is(details,button,select,input),body.pfCleanEdit .workspace>.library :is(details,button,select,input){border-radius:8px!important}
+body.pfCleanEdit .workspace>.editor details:not([open])>summary{min-height:0!important;padding:9px 10px!important;line-height:1.35!important}
+body.pfCleanEdit .workspace>.editor .toolHeading{display:none!important}
+body.pfCleanEdit .workspace>.editor #fInspector11>h3{display:none!important}
+body.pfCleanEdit .workspace>.editor #fInspector11{padding:0!important;margin:0!important}
+body.pfCleanEdit .workspace>.editor .pfCleanToolsGroup{margin:5px 0!important;border:1px solid var(--pfclean-line);border-radius:8px!important;background:var(--pfclean-surface)}
+body.pfCleanEdit .workspace>.editor .pfCleanToolsGroup>summary{font-weight:650;color:var(--f-accent,#D8AA55);cursor:pointer}
+body.pfCleanEdit #fMonitor{border-radius:8px!important;border:0!important}
+body.pfCleanEdit #fMonitorBar{gap:5px!important;padding:5px 7px!important;background:var(--pfclean-surface)!important}
+body.pfCleanEdit #fMonitorBar strong{font-size:14px!important;color:var(--f-accent,#D8AA55)!important;white-space:nowrap}
+body.pfCleanEdit #fMonitorBar button,body.pfCleanEdit #fMonitor .previewcontrols button{min-height:34px!important;border-radius:7px!important}
+body.pfCleanEdit #fStage{height:clamp(200px,35dvh,520px)}
+body.pfCleanEdit #fMonitor:fullscreen #fStage{height:auto;flex:1}
+body.pfCleanEdit #pfCleanMonitorMore{margin:0!important;border:0!important;border-top:1px solid var(--pfclean-line)!important;border-radius:0!important;background:var(--pfclean-surface)!important;padding:0!important}
+body.pfCleanEdit #pfCleanMonitorMore>summary{padding:6px 9px!important;min-height:0!important;font-size:12px;color:var(--f-accent,#D8AA55);cursor:pointer}
+body.pfCleanEdit #pfCleanMonitorMore .pfCleanPreviewButtons{display:flex;flex-wrap:wrap;gap:5px;padding:5px 8px}
+body.pfCleanEdit #pfCleanMonitorMore .precisionBar{padding:5px!important}
+body.pfCleanEdit #pf16Studio .timelineDock{margin-top:5px!important;padding:6px!important;border:1px solid var(--pfclean-line)!important;border-radius:var(--pfclean-radius)!important;background:var(--pfclean-panel)!important}
+body.pfCleanEdit .timelineDock>.sectionhead{margin:0 0 3px!important;padding:0 3px!important}
+body.pfCleanEdit .timelineDock .sectionhead h2{font-size:14px!important;color:var(--f-accent,#D8AA55)!important}
+body.pfCleanEdit .timelineDock .pf181bar,body.pfCleanEdit .timelineDock .pf214-trackbar{padding:4px!important;gap:4px!important;border-color:var(--pfclean-line)!important;background:var(--pfclean-surface)!important}
+body.pfCleanEdit .timelineDock .pf181bar button{border-radius:6px!important}
+body.pfCleanEdit .timelineDock .pf181scroll{border-color:var(--pfclean-line)!important}
+body.pfCleanEdit .timelineDock .pf181foot{padding:4px 6px!important;font-size:11px!important}
+body.pfCleanEdit #pf19Workflow .pf73-nav{display:flex!important;flex-wrap:wrap;gap:6px;padding:8px 0}
+#pfCleanProjectDialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;min-width:0;width:min(620px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:85dvh;overflow:auto;background:var(--f-panel,#211C21);color:#f2eee7;border:1px solid color-mix(in srgb,var(--f-accent,#D8AA55) 40%,transparent);border-radius:12px;padding:14px}
+#pfCleanProjectDialog:not([open]){display:none!important}
+#pfCleanProjectDialog::backdrop{background:#0009}
+#pfCleanProjectDialog>.pfCleanDialogTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#pfCleanProjectDialog>.pfCleanDialogTitle h2{font-size:17px;margin:0;color:var(--f-accent,#D8AA55)}
+#pfCleanProjectDialog details{margin:6px 0;border-radius:8px}
+#pfCleanProjectDialog>details>summary{cursor:pointer;padding:9px;font-weight:650;color:var(--f-accent,#D8AA55)}
+#pfCleanProjectDialog #fActions,#pfCleanProjectDialog #pf256AutoRow{display:flex!important;flex-wrap:wrap;gap:6px;padding:8px!important;margin:0!important}
+#pfCleanProjectDialog .pf242-bar,#pfCleanProjectDialog #pf212Cache{display:flex!important;flex-wrap:wrap;min-width:0;padding:8px!important;margin:0!important;background:transparent!important;border:0!important}
+#pfCleanProjectDialog #pf212Cache>details,#pfCleanProjectDialog #pf212Cache>progress{width:100%;flex:1 1 100%}
+#pfCleanProjectDialog .pf1844-dock{display:flex!important;flex-wrap:wrap!important;padding:8px!important;gap:6px!important}
+#pfCleanProjectDialog .pf242-top{flex-wrap:wrap}
+#pfCleanProjectDialog .pf242-note[data-pf2216-notice=true]{display:block!important}
+#pfCleanProjectDialog .pfCleanProjectActions{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
+#pfCleanProjectDialog button{min-height:36px}
+@media(min-width:1100px){
+body.pfCleanEdit:not(.fFocus) #fMonitor:not(:fullscreen) #fStage{height:clamp(230px,31dvh,440px)}
+body.pfCleanEdit:not(.fFocus) .workspace>.library,body.pfCleanEdit:not(.fFocus) .workspace>.editor{max-height:clamp(280px,48dvh,640px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+}
+@media(max-width:850px){
+body.pfCleanEdit #pf250Actions{gap:5px!important}
+body.pfCleanEdit #pf250Actions>button{min-height:42px!important;flex:1 1 calc(25% - 5px)!important;font-size:11px!important;padding:4px 5px!important}
+body.pfCleanEdit #pf250Actions>#pfCleanManage{margin-left:0!important}
+body.pfCleanEdit #pf16Studio .projectbar{gap:4px!important}
+body.pfCleanEdit .projectbar .projectname{flex:1 1 100%;width:100%}
+body.pfCleanEdit .projectbar .projecttools{gap:4px!important}
+body.pfCleanEdit #fStage{height:clamp(210px,32dvh,390px)}
+body.pfCleanEdit #fMonitor:fullscreen #fStage{height:auto;flex:1}
+body.pfCleanEdit #fMonitorBar button,body.pfCleanEdit #fMonitor .previewcontrols button{min-height:42px!important}
+body.pfCleanEdit .pf16-controls>button,body.pfCleanEdit .pf16-controls>details>summary{min-height:40px!important}
+body.pfCleanEdit .workspace>.editor,body.pfCleanEdit .workspace>.library,body.pfCleanEdit .workspace>.previewpanel{padding:5px!important}
+body.pfCleanEdit .timelineDock .pf181bar button{min-height:44px!important}
+}
+</style>
+<script id="pfCleanStudio19JS">
+(()=>{'use strict';
+const d=document,q=id=>d.getElementById(id),one=s=>d.querySelector(s),studio=q('pf16Studio'),actions=q('pf250Actions'),fActions=q('fActions');
+if(!studio||!actions||!fActions)return;
+const E=(tag,text,cls)=>{const n=d.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const B=(text,fn)=>{const b=E('button',text,'secondary');b.type='button';b.onclick=fn;return b};
+const drawer=E('dialog');drawer.id='pfCleanProjectDialog';drawer.setAttribute('aria-label','Projekt und Arbeitsbereich');
+const heading=E('div',null,'pfCleanDialogTitle');heading.append(E('h2','Projekt & Arbeitsbereich'),B('Schließen',()=>drawer.close()));drawer.append(heading);d.body.append(drawer);
+function group(parent,title,id){const el=E('details');el.id=id;el.append(E('summary',title));parent.append(el);return el;}
+const project=group(drawer,'Projektaktionen','pfCleanProjectActions'),projectButtons=E('div',null,'pfCleanProjectActions');project.append(projectButtons);
+const layout=group(drawer,'Arbeitsbereich & Schnellaktionen','pfCleanLayout'),storage=group(drawer,'Lokaler Medienspeicher','pfCleanStorage'),auto=group(drawer,'Autosave & Team-Versionen','pfCleanAuto');
+const originalImport=fActions.querySelector('button');
+const importBtn=B('＋ Medien',()=>originalImport?.click());importBtn.id='pfCleanImport';
+const menu=B('Projekt & Speicher',()=>{if(!drawer.open)drawer.showModal()});menu.id='pfCleanManage';menu.setAttribute('aria-haspopup','dialog');menu.setAttribute('aria-controls',drawer.id);
+actions.prepend(importBtn);actions.append(menu);
+projectButtons.append(B('Export-Einstellungen',()=>{drawer.close();q('pf250Export')?.click()}),B('Projekt Review teilen',()=>{drawer.close();q('pf250Share')?.click()}),B('Tastenkürzel',()=>{drawer.close();q('showShortcuts')?.click()}));
+const slots=[];
+function slot(node,target){if(!node)return;const anchor=d.createComment('pfClean original position');node.before(anchor);slots.push({node,target,anchor});}
+slot(fActions,project);slot(one('.pf242-bar'),layout);slot(q('pf212Cache'),storage);slot(q('pf256AutoRow'),auto);
+for(const node of [fActions,one('.pf242-bar'),q('pf256AutoRow')])node?.addEventListener('click',e=>{if(drawer.open&&e.target.closest('button')&&!e.target.closest('#pf250ProfileMore')){const b=e.target.closest('button');if(node===fActions||node===q('pf256AutoRow')||b.closest('.pf242-actions'))drawer.close();}},true);
+q('pf242Profile')?.addEventListener('change',()=>{if(drawer.open)drawer.close();});
+const notice=q('pf256SaveState');function syncNotice(){if(!notice)return;const t=notice.textContent||'';notice.classList.toggle('pfCleanNormal',/^Schnittdaten · lokale Wiederherstellung (wird geprüft|gesichert)/i.test(t)&&!/(Fehler|Konflikt|pausiert|nicht verfügbar)/i.test(t));}
+if(notice)new MutationObserver(syncNotice).observe(notice,{childList:true,subtree:true,characterData:true});syncNotice();
+const feedback=one('.pf1844-dock');if(feedback){const g=group(drawer,'Teamfeedback','pfCleanFeedback');slot(feedback,g);}
+const monitor=q('fMonitor');if(monitor){const m=group(monitor,'Weitere Vorschauwerkzeuge','pfCleanMonitorMore'),pb=E('div',null,'pfCleanPreviewButtons');m.append(pb);for(const id of ['fSecond11','bigPreview','compare','saveCover']){const el=q(id);if(el)pb.append(el);}for(const el of [q('fMonitorTools'),monitor.querySelector('.precisionBar')])if(el)m.append(el);const frame=q('pf12FrameGo')?.parentElement;if(frame&&frame!==monitor&&frame!==m&&frame.querySelector('#pf12FrameRead'))m.append(frame);const title=q('fMonitorBar')?.querySelector('strong');if(title)title.textContent='Vorschau';}
+const inspector=q('fInspector11');if(inspector){const group=E('details',null,'pfCleanToolsGroup');group.append(E('summary','Motion & Diagnose'));inspector.before(group);group.append(inspector);for(const e of inspector.querySelectorAll('details'))e.open=false;}
+const quick=one('.quickToolsV15');if(quick){const g=E('details',null,'pfCleanToolsGroup');g.append(E('summary','Schnellaktionen'));quick.before(g);g.append(quick);}
+const settings=q('settings');if(settings)for(const e of settings.querySelectorAll(':scope>details'))e.open=false;
+const timelineMore=one('.pf73-nav'),workflow=q('pf19Workflow');if(timelineMore&&workflow){const g=group(workflow,'Navigation & Marken','pfCleanTimelineNavigation');g.append(timelineMore);}
+let active=null;
+function update(){const next=d.body.dataset.pf16View==='studio'&&!d.body.classList.contains('fHomeOpen');if(active===next)return;active=next;d.body.classList.toggle('pfCleanEdit',next);importBtn.hidden=menu.hidden=!next;if(next){for(const {node,target} of slots)target.append(node);}else{if(drawer.open)drawer.close();for(const {node,anchor} of slots)anchor.after(node);}}
+new MutationObserver(update).observe(d.body,{attributes:true,attributeFilter:['class','data-pf16-view']});update();
 })();
 </script>
 </body></html>
