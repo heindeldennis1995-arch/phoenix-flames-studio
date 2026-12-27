@@ -1,0 +1,19 @@
+# Live 1.17 – Smart Media (Stufe 3)
+27.12.2026 · Basis: GitHub main 13dbefbc00b69a823ecb2388bf047c69c3bc2569, Live 1.16 kompakte Gastfreigabe.
+
+## Sechs Erweiterungen
+1. Bestehende geschützte Cloud-Vorschaubilder und Sichtbarkeits-Warteschlange weiterverwenden. Neue reguläre Quelluploads erhalten nach erfolgreichem Upload best effort ein lokal dekodiertes JPEG (max. 40.000 Zeichen) in der bereits vorhandenen pf70_posters-Tabelle. Offline-Cache-Originale werden beim Sichtbarwerden ohne Netzwerk lokal dekodiert. Bei nicht unterstütztem Codec oder fehlendem Cloud-Poster bleibt die bestehende manuelle Vorschau verfügbar.
+2. Bestehenden Veranstaltungsfilter mit Datum (7/30/90 Tage oder unbekannt), Dateigröße und Verwendungsstatus kombinieren. Bestehende Sortierung, Projektfilter und Wiedergabe bleiben erhalten.
+3. Mehrfachauswahl im gefilterten Cloud-Raster, sichtbare auswählen, Auswahl aufheben, Summe und atomare lokale Veranstaltungszuordnung. Lokal stapelweise Cache-Kopien auswählen.
+4. Lokale Referenzprüfung durchsucht den aktuellen Schnitt, lokal gespeicherte Projekte, Wiederherstellungen, Archiv/Papierkorb, ältere Checkpoints sowie Musikquellen in strukturiertem localStorage/sessionStorage. Unvollständige Prüfung blockiert Löschung. Cloud-Status bedeutet ausschließlich lokale Referenz, nicht globale Nichtverwendung.
+5. Cloud-Fingerabdrücke für neue, in diesem Browser erfolgreich hochgeladene Originale: SHA-256, kontobezogen, bis zu 500 Metadatensätze. Bei älteren oder nicht lokal gehashten Cloud-Dateien werden gleiche Größen nur als Kandidaten angezeigt; keine automatischen Originaldownloads. Lokale, explizite Byteprüfung gleich großer Kandidaten (max. 32 Dateien / 250 MB je Prüflauf) und vorhandene bytegenaue Altdateien-Zusammenführung behalten alle Alias-Verweise.
+6. Gezielte lokale Speicherbereinigung mit Liste, Vorschaubildern, Referenzstatus, Dateiauswahl, Größe, Bestätigung und erneuter Prüfung im bestehenden IndexedDB-Schreibvorgang. Nur zeitlich/inhaltlich eindeutig identifizierte Hash-Cachekopien ohne erkannte Referenz; Legacy-Dateien, Alias-Ziele, aktive und gespeicherte Quellen bleiben geschützt. Andere Tabs müssen geschlossen sein und externe Originale vorhanden. Maximal 100 sichtbare Cachekopien pro Aktion, keine automatische Löschung, keine neue physische Cloud-Löschfunktion.
+
+## Kosten, Datenschutz, Rückfall
+Keine neuen Dienste, kein Datenbank-Schemawechsel, keine automatische Übertragung von Cloud-Originalen. Neue Vorschau-JPEGs nutzen vorhandene private Tabelle und bestehendes Kontomodell. Wenn ein Vorschaubild nicht gespeichert werden kann, bleibt der erfolgreiche Upload erhalten; kein Retry. Bestehende Quoten unverändert. Kontoabhängige Fingerabdrücke enthalten keine Videodaten. Rückfall auf Live 1.16 möglich; additive lokale Metadaten und bestehende JPEG-Datensätze beeinflussen den alten Editor nicht. Die getrennte Gastseite und Transfer-Backend bleiben unverändert.
+
+## Tests
+- Acht vorhandene Node-Regressionen, Syntaxprüfung aller 116 Skripte und Manifestintegrität.
+- Echter lokaler Chromium-Test mit generierten stillen Videos und simulierten Cloud-Metadaten: Datum/Größe/Verwendung/Duplikate, Mehrfachzuordnung, automatische lokale Frame-Dekodierung, exakte Duplikate, echte IndexedDB-Vorselektion und Entfernung einer unreferenzierten Cache-Kopie, Ablehnung nach verspäteter Referenz, unveränderte Alias-Ziele, optionaler neuer Upload-Fingerabdruck und JPEG-Erzeugung, Kontowechsel.
+- Bestehender Chromium Smart-Transfer-Test inkl. QR, Vorschau, Import, Cloud-Übernahme (simulierte Cloud) und echter lokaler WebM-Ausgabe. Keine produktive Datei hochgeladen/gelöscht.
+- Originale Master-Checkliste unverändert als Git-Blob 930c246273fecba61450afeacc325c39478d59bb. Exportkern und präzise Renderblöcke byteidentisch. Nicht alle 192 Punkte einzeln erneut praktisch abgenommen.

@@ -12,7 +12,7 @@ HOOK=r"""
    let filter=[];
    const q={select:()=>q,order:()=>q,eq:(key,value)=>{filter.push([key,value]);return q;},
     range:async(a,b)=>{const all=(table==='pf_videos'?db:[]).filter(r=>filter.every(([k,v])=>r[k]===v));return {data:all.slice(a,b+1),count:all.length,error:null};},
-    insert:async(row)=>{window.__pfTestStats.inserts++;
+    insert:async(row)=>{if(table==='pf70_posters')return {data:null,error:null};window.__pfTestStats.inserts++;
      if(window.__pfTestStats.race){window.__pfTestStats.race=false;const winner={...row,id:'00000000-0000-4000-8000-000000000099',path:'winner.webm',created_at:new Date().toISOString()};blobs.set(winner.path,blobs.get(row.path));db.push(winner);return {data:null,error:{code:'23505',message:'duplicate key'}};}
      db.push({...row,created_at:new Date().toISOString()});return {data:row,error:null};},
     single:async()=>({data:null,error:null})};
