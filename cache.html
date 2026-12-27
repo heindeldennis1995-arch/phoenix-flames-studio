@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Phoenix Flames · Lokaler Medienspeicher</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#141417;color:#f5eee4}*{box-sizing:border-box}main{max-width:560px;margin:6vh auto;padding:20px}section{border:1px solid #65513b;border-radius:20px;padding:24px;background:#1d1b1b}small,h1,strong{color:#e8bc78}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.15;margin:12px 0 20px}button,a{display:block;width:100%;padding:14px 16px;border:1px solid #9a744e;border-radius:12px;font:inherit;text-align:center;min-height:48px;margin-top:12px}button{background:#d8aa55;color:#1b1712;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:default}a{color:#f1d29e;text-decoration:none;background:#171617}p{color:#ccc4bb}.num{font-size:2rem;font-weight:800;color:#fff;margin:0}label{display:flex;align-items:start;gap:12px;margin:16px 0}input{width:20px;height:20px;flex-shrink:0}#status{overflow-wrap:anywhere}
+</style></head><body><main><small>PHOENIX FLAMES STUDIO</small><h1>Lokaler Medienspeicher</h1><section><p class="num" id="count">Wird geprüft …</p><p id="size"></p><p>Diese Bereinigung löscht nur lokal zwischengespeicherte Video- und Audiodateien in diesem Browser. Cloud-Dateien, Transfers, Projekte und Projektverweise bleiben unverändert.</p><p><strong>Wichtig:</strong> Halte die externen Originaldateien bereit. Schnittprojekte können danach fehlende Medien anzeigen. Schließe alle anderen Studio-Tabs, damit kein laufender Upload oder Import neue Cache-Dateien schreibt.</p><label><input id="ack" type="checkbox" disabled>Ich möchte alle lokalen Cache-Dateien endgültig löschen und habe die Folgen verstanden.</label><button id="erase" disabled>Lokalen Cache vollständig leeren</button><button id="refresh">Speicher erneut prüfen</button><p id="status" role="status" aria-live="polite"></p><a href="./#cloud">Zurück zum Studio</a></section></main>
+<script>
+'use strict';
+const DB='phoenix-flames-originals-v1',STORE='originals';
+const $=id=>document.getElementById(id);
+let current=null,busy=false;
+function openExisting(){return new Promise((resolve,reject)=>{
+  let request;try{request=indexedDB.open(DB);}catch(e){reject(e);return;}
+  let settled=false;const finish=(error,db)=>{if(settled){db?.close();return;}settled=true;clearTimeout(timer);error?reject(error):resolve(db);};
+  const timer=setTimeout(()=>finish(Error('Speicher antwortet nicht.')),5000);
+  request.onupgradeneeded=()=>{request.transaction.abort();finish(null,null);};
+  request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE)){db.close();finish(null,null);}else{db.onversionchange=()=>db.close();finish(null,db);}};
+  request.onerror=()=>finish(request.error||Error('Speicher nicht verfügbar.'));
+  request.onblocked=()=>finish(Error('Speicher ist durch einen anderen Tab blockiert.'));
+});}
+async function cacheOperation(expected=null){
+  const db=await openExisting();if(!db)return {count:0,bytes:0,rows:0};
+  try{return await new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,expected?'readwrite':'readonly');let result={count:0,bytes:0,rows:0},error=null;
+    tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(error||tx.error||Error('Speichervorgang abgebrochen.'));
+    const store=tx.objectStore(STORE),request=store.openCursor();
+    request.onsuccess=()=>{const c=request.result;if(c){result.rows++;if(c.value.blob){result.count++;result.bytes+=Number(c.value.blob.size)||0;}c.continue();return;}
+      if(expected){if(expected.count!==result.count||expected.bytes!==result.bytes||expected.rows!==result.rows){error=Error('Speicherbestand hat sich geändert. Bitte erneut prüfen.');tx.abort();return;}store.clear();}
+    };
+  });}finally{db.close();}
+}
+function draw(){const ok=!busy&&current&&current.rows>0;$('ack').disabled=!ok;$('erase').disabled=!ok||!$('ack').checked;$('refresh').disabled=busy;}
+function show(s){current=s;$('count').textContent=s.count+' Datei(en)';$('size').textContent=(s.bytes/1048576).toLocaleString('de-DE',{maximumFractionDigits:2})+' MiB lokal belegt';}
+async function refresh(){if(busy)return;busy=true;current=null;$('ack').checked=false;draw();try{show(await cacheOperation());$('status').textContent=current.rows?'Bereit.':'Der lokale Mediencache ist leer.';}catch(e){$('count').textContent='Nicht verfügbar';$('size').textContent='';$('status').textContent=e.message;}finally{busy=false;draw();}}
+async function erase(){if(busy||!current?.rows||!$('ack').checked)return;
+  if(!confirm(current.count+' lokale Mediendatei(en) endgültig aus diesem Browser löschen? Projekte und Cloud bleiben erhalten. Fehlende Medien müssen erneut ausgewählt werden.'))return;
+  busy=true;draw();try{const removed=await cacheOperation(current);show(await cacheOperation());$('status').textContent=current.rows?'Es sind neue Cache-Einträge vorhanden. Andere Studio-Tabs schließen und erneut prüfen.':removed.count+' lokale Mediendatei(en) entfernt. Cache ist leer.';}catch(e){current=null;$('status').textContent='Bereinigung nicht bestätigt: '+e.message+' Bitte erneut prüfen.';}finally{$('ack').checked=false;busy=false;draw();}}
+$('ack').onchange=draw;$('erase').onclick=erase;$('refresh').onclick=refresh;void refresh();
+</script></body></html>
