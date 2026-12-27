@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const code=html.slice(html.indexOf('function renderDashboardMedia(){'),html.indexOf("window.addEventListener('pfDashboardStorage',renderDashboardMedia)"));
+const card={children:[],replaceChildren(...args){this.children=args}};
+const window={};const ctx={window,q:id=>id==='uDashboardMedia'?card:null,el:(tag,text)=>({tag,text})};vm.createContext(ctx);vm.runInContext(code,ctx);
+const render=(cloud,local)=>{window.pfDashboardCloudStats=cloud;window.pfDashboardCacheStats=local;vm.runInContext('renderDashboardMedia()',ctx);return card.children.map(x=>x.text)};
+assert.deepEqual(render({count:18,used:823560000},{count:4,bytes:1048576}),['Hochgeladene Medien · Team Cloud','18','823,56 MB insgesamt belegt','Lokal: 4 Datei(en) · 1 MiB']);
+assert.deepEqual(render({count:0,used:0},{count:0,bytes:0}).slice(1),['0','0 MB insgesamt belegt','Lokal: 0 Datei(en) · 0 MiB']);
+assert.match(render(null,null)[2],/bitte anmelden/);assert.equal(render(null,null)[1],'—');
+assert.match(render({count:2,used:null,error:true},null)[2],/nicht verfügbar/);
+assert.equal(render({error:true},null)[1],'—');assert.match(render({count:2,used:null},null)[2],/geprüft/);
+assert.ok(html.includes('dashboardCloudStats({count:rows.length,used})'));assert.ok(html.includes('if(!member)dashboardCloudStats(null)'));
+console.log('PASS: exact cloud count/aggregate storage, distinct local cache, zero, signed-out, unavailable and loading states.');
