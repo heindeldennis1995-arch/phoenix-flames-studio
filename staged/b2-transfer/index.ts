@@ -123,10 +123,10 @@ Deno.serve(async req=>{
   const event=await eventByGuest(ticket,h)
   if(!event)return fail('Bitte den vollständigen QR-Link öffnen.')
   if(inactive(event))return fail('Die Annahme ist beendet.',410)
-  if(a==='b2-status'||a==='b2-part')return await b2Stage(req,q,event)
+  if(a==='b2-status'||a==='b2-part')return await b2Stage.guest(req,q,event,(await snapshot()).raw.map(x=>({id:x.id,size:x.size})))
   if(a!=='status'&&(a!=='part'||q.get('terms')!==terms.version||['rights','license','consent'].some(k=>q.get(k)!=='yes')||!['yes','no'].includes(q.get('personal')||'')))return fail('Nutzungsfreigabe fehlt. Bitte Seite neu laden.',428)
   const snap=await snapshot(),all=snap.map.get(event.id)||[],prefix=prefixFor(event.id)
-  if(a==='status')return json({left:snap.left,remaining:snap.remaining,limit,version:terms.version,event:{id:event.id,name:event.name,createdAt:event.createdAt,end:event.end}})
+  if(a==='status'){const b2=event.id==='legacy'?{enabled:false}:await b2Stage.status().catch(()=>({enabled:false}));const left=b2.enabled?Math.max(0,snap.left-(10-b2.left)):snap.left;return json({left,remaining:snap.remaining,limit,b2,version:terms.version,event:{id:event.id,name:event.name,createdAt:event.createdAt,end:event.end}})}
   const personal=q.get('personal')==='yes',len=Number(req.headers.get('content-length')),key=q.get('key')||'',idx=Number(q.get('i')||0),size=Number(q.get('size'))
   if(!Number.isInteger(len)||len<1||len>chunk)return fail('Dateiabschnitt zu groß.',413)
   if(!/^[a-f0-9]{64}$/.test(key)||!Number.isInteger(idx)||idx<0||idx>=Math.ceil(size/chunk)||!Number.isInteger(size)||size<16||size>limit||len!==Math.min(chunk,size-idx*chunk))return fail('Ungültiger Abschnitt.',400)
@@ -167,6 +167,7 @@ Deno.serve(async req=>{
   }
   return json({ok:true,slot:entry.id,complete:last,version:entry.proof.terms.version,event:event.id})
  }
+ if(a==='b2-redeem'||a==='b2-redeem-part')return await b2Stage.redeem(q,ticket)
  if(a==='redeem'){
   if(!/^[a-f0-9]{64}$/.test(ticket))return fail('Link ungültig.')
   const meta=JSON.parse(await (await read('share/'+h)).text()),event=meta.event||'legacy'
@@ -182,6 +183,7 @@ Deno.serve(async req=>{
  const {data,error}=await s.auth.getUser(bearer.slice(7))
  if(error||data.user?.id!==Deno.env.get('PF_TRANSFER_OWNER_ID'))return fail('Kein Zugriff.')
  }
+ if(['b2-list','b2-share','b2-revoke','b2-get-part'].includes(a||''))return await b2Stage.owner(q,ticket)
  if(a==='create-event'){
   const name=(q.get('name')||'').trim(),days=Number(q.get('days'))
   if(!name||name.length>100||/[\x00-\x1f\x7f]/.test(name)||!Number.isInteger(days)||days<1||days>30)return fail('Name und Gültigkeit (1–30 Tage) prüfen.',400)
@@ -194,7 +196,7 @@ Deno.serve(async req=>{
   const [events,snap]=await Promise.all([allEvents(),snapshot()])
   const clips=(await Promise.all(events.map(async e=>(await completed(e.id,snap.map.get(e.id)||[])).map(x=>({...x,event:e.id,eventName:e.name}))))).flat()
   if(clips.length>10)return fail('Speicherstatus nicht eindeutig.',503)
-  return json({events:events.map(e=>({...e,stopped:inactive(e)})),clips,reserved:snap.reserved,remaining:snap.remaining,left:snap.left})
+  const b2=await b2Stage.status().catch(()=>({enabled:false}));return json({events:events.map(e=>({...e,stopped:inactive(e)})),clips,reserved:snap.reserved,remaining:snap.remaining,left:snap.left,b2})
  }
  const eventId=q.get('event')||'legacy'
  if(!eventIdValid(eventId))return fail('Veranstaltung fehlt.',400)

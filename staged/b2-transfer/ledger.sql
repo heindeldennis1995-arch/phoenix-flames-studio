@@ -8,6 +8,10 @@ CREATE TABLE public.pf_b2_guard_v3 (
  exclusive_writer boolean NOT NULL DEFAULT false,
  baseline_bytes bigint NOT NULL DEFAULT 9000000000 CHECK(baseline_bytes BETWEEN 0 AND 9000000000),
  account_id text, valid_until timestamptz,
+ download_verified boolean NOT NULL DEFAULT false,
+ download_budget_bytes bigint NOT NULL DEFAULT 0 CHECK(download_budget_bytes BETWEEN 0 AND 27000000000),
+ download_window_end timestamptz,
+ supabase_budget_bytes bigint NOT NULL DEFAULT 0 CHECK(supabase_budget_bytes BETWEEN 0 AND 5000000000),
  CHECK(NOT enabled OR (account_verified AND caps_verified AND exclusive_writer AND account_id IS NOT NULL AND valid_until IS NOT NULL))
 );
 INSERT INTO public.pf_b2_guard_v3 DEFAULT VALUES;
@@ -29,26 +33,27 @@ GRANT SELECT,INSERT,UPDATE ON public.pf_b2_upload_v3 TO service_role;
 CREATE FUNCTION public.pf_b2_status_v3() RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
  SELECT jsonb_build_object('enabled',g.enabled AND g.account_verified AND g.caps_verified AND g.exclusive_writer AND g.valid_until>clock_timestamp(), 'accountId',g.account_id,'remaining',greatest(0,9000000000-g.baseline_bytes-coalesce((SELECT sum(size) FROM public.pf_b2_upload_v3),0)), 'left',greatest(0,10-(SELECT count(*) FROM public.pf_b2_upload_v3))) FROM public.pf_b2_guard_v3 g WHERE singleton;
 $$;
-CREATE FUNCTION public.pf_b2_reserve_v3(p_event text,p_signature text,p_size bigint,p_proof jsonb,p_mime text,p_account text) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
+CREATE FUNCTION public.pf_b2_reserve_v3(p_event text,p_signature text,p_size bigint,p_proof jsonb,p_mime text,p_account text,p_legacy jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
 DECLARE g public.pf_b2_guard_v3%ROWTYPE; u public.pf_b2_upload_v3%ROWTYPE;
 BEGIN
- PERFORM pg_advisory_xact_lock(781624163);
+ PERFORM pg_advisory_xact_lock(781624161);
  SELECT * INTO STRICT g FROM public.pf_b2_guard_v3 WHERE singleton;
- IF NOT g.enabled OR NOT g.account_verified OR NOT g.caps_verified OR NOT g.exclusive_writer OR g.valid_until IS NULL OR g.valid_until<=clock_timestamp() OR g.account_id IS DISTINCT FROM p_account THEN RAISE EXCEPTION 'guard_closed'; END IF;
+ IF NOT g.enabled OR NOT g.account_verified OR NOT g.caps_verified OR NOT g.exclusive_writer OR g.valid_until IS NULL OR g.valid_until<=clock_timestamp() OR NOT g.download_verified OR g.download_window_end IS NULL OR g.download_window_end<=clock_timestamp() OR g.download_budget_bytes<=0 OR g.supabase_budget_bytes<=0 OR g.account_id IS DISTINCT FROM p_account THEN RAISE EXCEPTION 'guard_closed'; END IF;
  IF p_event IS NULL OR p_signature IS NULL OR p_signature !~ '^[a-f0-9]{64}$' OR p_size IS NULL OR p_size NOT BETWEEN 5000001 AND 2000000000 OR jsonb_typeof(p_proof) IS DISTINCT FROM 'object' OR p_mime IS NULL OR p_mime NOT IN ('video/mp4','video/quicktime','video/webm') THEN RAISE EXCEPTION 'invalid'; END IF;
  IF NOT EXISTS(SELECT 1 FROM public.pf_transfer_events_v2 WHERE id=p_event AND disabled_at IS NULL AND expires_at>clock_timestamp()) THEN RAISE EXCEPTION 'event_closed'; END IF;
  SELECT * INTO u FROM public.pf_b2_upload_v3 WHERE event_id=p_event AND signature=p_signature;
  IF FOUND THEN IF u.size<>p_size OR u.mime<>p_mime OR u.proof->'accepted' IS DISTINCT FROM p_proof->'accepted' THEN RAISE EXCEPTION 'changed'; END IF; RETURN to_jsonb(u); END IF;
- IF (SELECT count(*) FROM public.pf_b2_upload_v3)>=10 OR g.baseline_bytes+coalesce((SELECT sum(size) FROM public.pf_b2_upload_v3),0)+p_size>9000000000 THEN RAISE EXCEPTION 'quota'; END IF;
+ IF jsonb_typeof(p_legacy) IS DISTINCT FROM 'array' OR jsonb_array_length(p_legacy)>10 OR EXISTS(SELECT 1 FROM jsonb_array_elements(p_legacy) x WHERE (x->>'id') IS NULL OR (x->>'id') !~ '^(10|[1-9])$') THEN RAISE EXCEPTION 'invalid_legacy'; END IF;
+ IF (SELECT count(*) FROM public.pf_b2_upload_v3)+(SELECT count(*) FROM public.pf_transfer_allocations_v2)+(SELECT count(*) FROM jsonb_array_elements(p_legacy) x WHERE NOT EXISTS(SELECT 1 FROM public.pf_transfer_allocations_v2 a WHERE a.event_id='legacy' AND a.slot=x->>'id'))>=10 OR g.baseline_bytes+coalesce((SELECT sum(size) FROM public.pf_b2_upload_v3),0)+p_size>9000000000 THEN RAISE EXCEPTION 'quota'; END IF;
  INSERT INTO public.pf_b2_upload_v3(event_id,signature,size,proof,mime) VALUES(p_event,p_signature,p_size,p_proof,p_mime) RETURNING * INTO u;
  RETURN to_jsonb(u);
 END $$;
 CREATE FUNCTION public.pf_b2_claim_v3(p_id uuid,p_event text,p_signature text,p_i integer,p_sha text,p_lock uuid,p_account text) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
 DECLARE g public.pf_b2_guard_v3%ROWTYPE; u public.pf_b2_upload_v3%ROWTYPE; n integer;
 BEGIN
- PERFORM pg_advisory_xact_lock(781624163);
+ PERFORM pg_advisory_xact_lock(781624161);
  SELECT * INTO STRICT g FROM public.pf_b2_guard_v3 WHERE singleton;
- IF NOT g.enabled OR NOT g.account_verified OR NOT g.caps_verified OR NOT g.exclusive_writer OR g.valid_until IS NULL OR g.valid_until<=clock_timestamp() OR g.account_id IS DISTINCT FROM p_account THEN RAISE EXCEPTION 'guard_closed'; END IF;
+ IF NOT g.enabled OR NOT g.account_verified OR NOT g.caps_verified OR NOT g.exclusive_writer OR g.valid_until IS NULL OR g.valid_until<=clock_timestamp() OR NOT g.download_verified OR g.download_window_end IS NULL OR g.download_window_end<=clock_timestamp() OR g.download_budget_bytes<=0 OR g.supabase_budget_bytes<=0 OR g.account_id IS DISTINCT FROM p_account THEN RAISE EXCEPTION 'guard_closed'; END IF;
  IF NOT EXISTS(SELECT 1 FROM public.pf_transfer_events_v2 WHERE id=p_event AND disabled_at IS NULL AND expires_at>clock_timestamp()) THEN RAISE EXCEPTION 'event_closed'; END IF;
  SELECT * INTO STRICT u FROM public.pf_b2_upload_v3 WHERE id=p_id AND event_id=p_event AND signature=p_signature FOR UPDATE;
  n:=jsonb_array_length(u.shas);
@@ -71,6 +76,6 @@ END $$;
 -- Only a known file ID allows safe same-part retry. Ambiguous starts stay locked.
 CREATE FUNCTION public.pf_b2_retry_v3(p_id uuid,p_lock uuid) RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
 BEGIN UPDATE public.pf_b2_upload_v3 SET lock_id=NULL WHERE id=p_id AND lock_id=p_lock AND file_id IS NOT NULL AND NOT complete; RETURN FOUND; END $$;
-REVOKE ALL ON FUNCTION public.pf_b2_status_v3(),public.pf_b2_reserve_v3(text,text,bigint,jsonb,text,text),public.pf_b2_claim_v3(uuid,text,text,integer,text,uuid,text),public.pf_b2_save_v3(uuid,uuid,text,boolean,boolean),public.pf_b2_retry_v3(uuid,uuid) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.pf_b2_status_v3(),public.pf_b2_reserve_v3(text,text,bigint,jsonb,text,text),public.pf_b2_claim_v3(uuid,text,text,integer,text,uuid,text),public.pf_b2_save_v3(uuid,uuid,text,boolean,boolean),public.pf_b2_retry_v3(uuid,uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.pf_b2_status_v3(),public.pf_b2_reserve_v3(text,text,bigint,jsonb,text,text,jsonb),public.pf_b2_claim_v3(uuid,text,text,integer,text,uuid,text),public.pf_b2_save_v3(uuid,uuid,text,boolean,boolean),public.pf_b2_retry_v3(uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.pf_b2_status_v3(),public.pf_b2_reserve_v3(text,text,bigint,jsonb,text,text,jsonb),public.pf_b2_claim_v3(uuid,text,text,integer,text,uuid,text),public.pf_b2_save_v3(uuid,uuid,text,boolean,boolean),public.pf_b2_retry_v3(uuid,uuid) TO service_role;
 COMMIT;

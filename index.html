@@ -2213,6 +2213,22 @@ let reviewEvents=[],reviewEventVideo="",reviewEventError="",reviewTaskFilter="al
    });
   }finally{adopting=false;working=false;}
  };
+ frame.transferImportB2Local=async(file,id)=>{
+  guard();if(adopting||working||!isIdle()||!(file instanceof File))throw Error('Bitte laufenden Vorgang abschließen.');
+  adopting=true;working=true;const before=JSON.stringify(projectData());
+  try{const response=await frame.transferRequest('b2-list','');if(!response.ok)throw Error('B2-Posteingang nicht verfügbar.');const data=await response.json();guard();
+   const clip=data.clips?.find(x=>x.id===id);if(!clip||!pf15TransferProof(clip))throw Error('Freigabe fehlt.');
+   const mod=await import('./staged/b2-transfer/client.mjs');await mod.verifyLocalB2(file,clip,current);guard();
+   if(!isIdle()||JSON.stringify(projectData())!==before)throw Error('Aktiver Schnitt wurde geändert.');
+   const hash=await window.pf222Hash?.(file,guard);guard();if(!/^[a-f0-9]{64}$/.test(hash||''))throw Error('Dateiidentität fehlt.');
+   if(!isIdle()||JSON.stringify(projectData())!==before)throw Error('Aktiver Schnitt wurde geändert.');
+   let asset=media.find(m=>m.cacheHash===hash&&m.size===file.size&&m.width>0&&m.url);
+   if(!asset){const existing=media.find(m=>m.cacheHash===hash&&m.size===file.size&&m.width>0&&!m.url);await importSources([file],false,existing?.id);guard();asset=media.find(m=>m.cacheHash===hash&&m.size===file.size&&m.width>0&&m.url);}
+   if(!asset||!isIdle())throw Error('Original konnte nicht in den Schnitt importiert werden.');
+   if(!segments.some(z=>z.assetId===asset.id)){const n=segments.length;addAsset(asset.id);if(segments.length!==n+1)throw Error('Clip konnte nicht in die Timeline eingefügt werden.');}
+   return true;
+  }finally{adopting=false;working=false;}
+ };
  frame.transferOpenEditor=()=>{guard();if(adopting)throw Error('Bitte Übernahme abwarten.');frame.closest('dialog')?.close();window.pfFoundation.go('edit');};
  })
  async function pollCloud(){if(document.hidden||authBusy||working||polling||!member)return;polling=true;const token=epoch;void pollTransferNotice();try{await refresh();await window.pf238RefreshPins?.()}catch(e){if(token===epoch&&member)status('Sync unterbrochen: '+e.message)}finally{polling=false}}
@@ -7306,7 +7322,7 @@ transferAssign:(hash,cloud,event)=>{
  persist(next);render();
 }};})();</script><style id="pf203DiagnosticsCSS">#pf203Diagnostics{width:min(920px,94vw);max-height:88dvh;overflow:auto;background:var(--f-bg,#141518);color:inherit;border:1px solid var(--f-accent,#D8AA55);border-radius:16px;padding:20px}#pf203Diagnostics::backdrop{background:#000b}#pf203Diagnostics header{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px}#pf203Diagnostics[open]{display:block}#pf203Diagnostics:not([open]){display:none!important}</style><script id="pf203DiagnosticsJS">(()=>{'use strict';const d=document,nav=d.getElementById('fNav');if(!nav)return;const labs=['pfHybrid07Lab','pf08Lab'].map(id=>d.getElementById(id)).filter(Boolean);if(!labs.length)return;const panel=d.createElement('dialog');panel.id='pf203Diagnostics';panel.setAttribute('aria-label','Systemdiagnose');const header=d.createElement('header'),title=d.createElement('h2'),close=d.createElement('button');title.textContent='Systemdiagnose';close.type='button';close.textContent='Schließen';close.onclick=()=>panel.close();header.append(title,close);const note=d.createElement('p');note.textContent='Lokale Testlabore · keine echten Cloud-Übertragungen';panel.append(header,note);d.body.append(panel);for(const lab of labs)panel.append(lab);const b=d.createElement('button');b.type='button';b.textContent='⚙ Systemdiagnose';b.setAttribute('aria-label','Systemdiagnose öffnen');b.onclick=()=>{if(!panel.open)panel.showModal()};nav.append(b);panel.addEventListener('close',()=>b.focus());})();</script><script id="pfLiveDeployment">(()=>{
 'use strict';
-const version='2.0.10.4-live.19', revision=22, schema=1;
+const version='2.0.10.4-live.19', revision=23, schema=1;
 const d=document, nav=d.getElementById('fNav');
 if(!nav)return;
 const button=d.createElement('button'); button.type='button';button.textContent='↻ Studio-Updates';nav.append(button);

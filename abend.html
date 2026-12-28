@@ -326,7 +326,23 @@ async function refresh(){
  const d=await api('list-all');
  if(!Array.isArray(d.events)||!Array.isArray(d.clips)||d.clips.length>10)throw Error('Posteingang ungültig.');
  eventRegistry=d.events;allClips=d.clips;lastList=d;
- $('login').hidden=true;$('box').hidden=false;renderEventPicker();renderClips();
+ $('login').hidden=true;$('box').hidden=false;renderEventPicker();renderClips();await renderB2Inbox(d);
+}
+async function renderB2Inbox(d){
+ const prior=document.getElementById('b2Inbox');if(prior)prior.remove();if(d.b2?.enabled!==true)return;
+ const host=document.createElement('article');host.id='b2Inbox';const heading=document.createElement('h2');heading.textContent='B2 Originalvideos';host.append(heading);$('list').after(host);
+ try{const data=await api('b2-list');for(const clip of data.clips){const item=document.createElement('div'),label=document.createElement('p');label.textContent='Clip '+clip.id.slice(0,8)+' · '+mb(clip.size);item.append(label);host.append(item);
+  let savedHandle=null;btn(item,'Original speichern ↓',async()=>{savedHandle=await saveB2Clip(clip)});
+  const frame=studioFrame();if(frame?.transferImportB2Local)btn(item,'Gespeichertes Original ins Schnittstudio übernehmen',async()=>{try{if(!savedHandle){if(typeof window.showOpenFilePicker!=='function')return say('Bitte zuerst das Original lokal speichern und im Studio importieren.');[savedHandle]=await window.showOpenFilePicker({multiple:false})}await frame.transferImportB2Local(await savedHandle.getFile(),clip.id);frame.transferOpenEditor()}catch(e){say(e.message)}});
+  btn(item,'Lokale Vorschau',async()=>{if(!savedHandle)return say('Bitte zuerst das Original speichern.');const video=document.createElement('video');video.controls=true;video.playsInline=true;const url=URL.createObjectURL(await savedHandle.getFile());video.src=url;item.append(video);btn(item,'Vorschau schließen',()=>{video.pause();video.remove();URL.revokeObjectURL(url)})});
+  btn(item,'Einmal-Link erstellen · 1 Stunde',async()=>{if(!confirm('Ist die Weitergabe an den vorgesehenen Empfänger gesondert erlaubt?'))return;const {secret}=await api('b2-share&id='+encodeURIComponent(clip.id));const url=location.href.split('#')[0]+'#b2d='+secret;const box=document.createElement('div');item.append(box);code(box,url);btn(box,'Download-Link kopieren',()=>navigator.clipboard.writeText(url));btn(box,'Widerrufen',async()=>{await api('b2-revoke',null,secret);box.remove()})});
+  if(clip.proof)btn(item,'Nachweis speichern',()=>{const a=document.createElement('a');a.download=clip.proof.clipId+'-Freigabe.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(clip.proof,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)});
+  const hint=document.createElement('small');hint.textContent='Nach dem Speichern kann das Original lokal in das Schnittstudio importiert werden. Kein automatischer Cloud-Doppelupload.';item.append(hint);
+ }}catch(e){say(e.message)}
+}
+async function saveB2Clip(clip,session=null,handle=null){
+ if(!handle){if(typeof window.showSaveFilePicker!=='function')return say('Dieser Browser unterstützt kein sicheres Speichern großer B2-Dateien. Bitte einen kompatiblen Desktop-Browser verwenden.');handle=await window.showSaveFilePicker({suggestedName:'Phoenix-'+clip.id+'.'+(clip.mime==='video/quicktime'?'mov':clip.mime==='video/webm'?'webm':'mp4')});}
+ const writer=await handle.createWritable();try{const mod=await import('./staged/b2-transfer/client.mjs');await mod.downloadB2({clip,api,writer,session,current:inboxSessionCurrent,progress:(n,total)=>say('Download '+Math.floor(n/total*100)+' %')});say('Original gespeichert. Für den Schnitt lokal importieren.');return handle;}catch(e){say(e.message);return null}
 }
 function renderClips(){
  const d=lastList;if(!d)return;
@@ -442,7 +458,9 @@ function resetPreview(){
 }
 const chunk=5000000,MAX_TRANSFER_FILE=45000000,MAX_TRANSFER_FILES=10;
 const mb=n=>(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+' MB'
-let remaining=150000000,busy=false,available=false,queue=[]
+let remaining=150000000,busy=false,available=false,queue=[],b2Status={enabled:false};
+const maxTransfer=()=>b2Status.enabled===true&&b2Status.limit===2000000000?b2Status.limit:MAX_TRANSFER_FILE;
+const b2Client=()=>import('./staged/b2-transfer/client.mjs');
 function renderQueue(){
  const list=$('uploadQueue');list.replaceChildren();list.hidden=!queue.length
  $('batchRights').hidden=queue.length<2
@@ -462,7 +480,10 @@ async function statusCheck(){
  $('legalEnd').textContent='Die Annahme endet am '+localDate(guestEvent.end)+' Uhr deutscher Zeit.';
  $('guestDeadline').textContent='Bis '+localDate(guestEvent.end)+' Uhr · Tab beim Senden offen lassen.';
  remaining=d.remaining??150000000
+ b2Status=d.b2?.enabled===true&&d.b2.limit===2000000000?d.b2:{enabled:false}
  $('count').textContent=d.left&&remaining?d.left+' von 10 Plätzen frei · '+mb(remaining)+' übrig':'Voll · Nur begonnene Uploads fortsetzen'
+ if(b2Status.enabled){const label=$('choose').querySelector?.('small');if(label)label.textContent='MP4, MOV oder WebM · max. 2 GB je Datei';}
+ if(b2Status.enabled)$('count').textContent+=' · B2: '+mb(b2Status.remaining)+' frei · max. 2 GB je Datei'
  available=true
  $('send').disabled=busy
 }
@@ -476,7 +497,7 @@ $('clip').onchange=()=>{
  if(files.length>MAX_TRANSFER_FILES){
   $('clip').value='';$('picked').textContent='';renderQueue();return say('Bitte höchstens 10 Clips gleichzeitig auswählen.')
  }
- queue=files.map(file=>({file,progress:0,status:file.size<16||file.size>MAX_TRANSFER_FILE?'Dateigröße ungültig':'Wartet',slot:null,personal:null}))
+ queue=files.map(file=>({file,progress:0,status:file.size<16||file.size>maxTransfer()?'Dateigröße ungültig':'Wartet',slot:null,personal:null}))
  const first=queue.find(row=>row.status==='Wartet')?.file
  if(first){
   const v=$('preview');localURL=URL.createObjectURL(first);v.src=localURL;v.hidden=false
@@ -484,7 +505,7 @@ $('clip').onchange=()=>{
  }
  $('picked').textContent=files.length?files.length+' '+(files.length===1?'Video':'Videos')+' · '+mb(files.reduce((n,f)=>n+f.size,0)):''
  renderQueue()
- if(queue.some(row=>row.status==='Dateigröße ungültig'))say('Mindestens ein Video überschreitet 45 MB oder ist leer. Bitte ändere die Auswahl; es wird noch nichts übertragen.')
+ if(queue.some(row=>row.status==='Dateigröße ungültig'))say('Mindestens ein Video überschreitet '+mb(maxTransfer())+' oder ist leer. Bitte ändere die Auswahl; es wird noch nichts übertragen.')
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 let lastKey,lastFile
@@ -501,6 +522,11 @@ async function uploadGuestRow(row,personal){
  const f=row.file
  if(row.personal!==null&&row.personal!==personal)throw Error('Die optionale Freigabe muss dem begonnenen Upload entsprechen.')
  row.personal=personal
+ if(f.size>MAX_TRANSFER_FILE){
+  const mod=await b2Client();row.status='Wird übertragen';renderQueue();
+  const r=await mod.uploadB2({file:f,event:guestEvent.id,api,storage:sessionStorage,accepted:{rights:true,license:true,consent:true,personal:personal==='yes'},progress:(n,total)=>{row.progress=Math.floor(n/total*100);$('bar').value=row.progress;$('percent').textContent=row.progress+' %';renderQueue()}});
+  if(!r.complete||!r.slot)throw Error('Bestätigung fehlt.');row.status='Gespeichert';row.slot=r.slot;row.progress=100;renderQueue();return;
+ }
  const rightsQuery='&terms=PF-2026-12-26-R1&rights=yes&license=yes&consent=yes&personal='+personal
  const key=await session(f),n=Math.ceil(f.size/chunk),cache='pf-next-'+key
  let start=0
@@ -532,7 +558,7 @@ async function uploadGuestRow(row,personal){
 }
 $('send').onclick=async()=>{
  if(busy||!available)return
- if(!queue.length||queue.some(row=>row.file.size>MAX_TRANSFER_FILE||row.file.size<16))return say('Bitte gültige Clips mit maximal 45 MB je Datei auswählen.')
+ if(!queue.length||queue.some(row=>row.file.size>maxTransfer()||row.file.size<16))return say('Bitte gültige Clips mit maximal '+mb(maxTransfer())+' je Datei auswählen.')
  if(!$('ok').checked)return say('Bitte bestätige die Weitergabe und Nutzungsrechte.')
  if(!$('consent').checked)return say('Bitte bestätige die Verarbeitung für die Einsendung.')
  const personal=$('personal').getAttribute('aria-pressed')==='true'?'yes':'no'
@@ -565,6 +591,9 @@ $('send').onclick=async()=>{
  }finally{$('guest').classList.remove('sending');$('personal').disabled=$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
 }
 if(location.hash.startsWith('#g=')){$('guest').hidden=false;statusCheck().then(()=>guestPoster().catch(()=>code($('qr'),guestLink(ticket,guestEvent)))).catch(e=>{say(e.message);$('send').disabled=true})}
+else if(location.hash.startsWith('#b2d=')){
+ $('download').hidden=false;$('get').onclick=async()=>{if(typeof window.showSaveFilePicker!=='function')return say('Bitte einen kompatiblen Desktop-Browser verwenden.');try{const handle=await window.showSaveFilePicker({suggestedName:'Phoenix-Original.mp4'});const secret=location.hash.slice(5);const {session,clip}=await api('b2-redeem',null,secret);await saveB2Clip(clip,session,handle)}catch(e){say(e.message)}}
+}
 else if(location.hash.startsWith('#d='))$('download').hidden=false
 else {
  $('admin').hidden=false
