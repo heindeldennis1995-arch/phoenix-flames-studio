@@ -335,14 +335,20 @@ async function renderB2Inbox(d){
   let savedHandle=null;btn(item,'Original speichern ↓',async()=>{savedHandle=await saveB2Clip(clip)});
   const frame=studioFrame();if(frame?.transferImportB2Local)btn(item,'Gespeichertes Original ins Schnittstudio übernehmen',async()=>{try{if(!savedHandle){if(typeof window.showOpenFilePicker!=='function')return say('Bitte zuerst das Original lokal speichern und im Studio importieren.');[savedHandle]=await window.showOpenFilePicker({multiple:false})}await frame.transferImportB2Local(await savedHandle.getFile(),clip.id);frame.transferOpenEditor()}catch(e){say(e.message)}});
   btn(item,'Lokale Vorschau',async()=>{if(!savedHandle)return say('Bitte zuerst das Original speichern.');const video=document.createElement('video');video.controls=true;video.playsInline=true;const url=URL.createObjectURL(await savedHandle.getFile());video.src=url;item.append(video);btn(item,'Vorschau schließen',()=>{video.pause();video.remove();URL.revokeObjectURL(url)})});
+  btn(item,'In Team Cloud freigeben',async()=>{if(!confirm('Diese Originaldatei ohne Kopie für die Teammitglieder freigeben? Bitte bestätige, dass die dokumentierte Freigabe die interne Team-Nutzung erlaubt.'))return;try{await api('b2-team-adopt&id='+encodeURIComponent(clip.id)+'&confirm=yes');frame?.transferB2Refresh?.();say('B2-Original in Team Cloud referenziert. Keine Speicherduplikation.')}catch(e){say(e.message)}});
   btn(item,'Einmal-Link erstellen · 1 Stunde',async()=>{if(!confirm('Ist die Weitergabe an den vorgesehenen Empfänger gesondert erlaubt?'))return;const {secret}=await api('b2-share&id='+encodeURIComponent(clip.id));const url=location.href.split('#')[0]+'#b2d='+secret;const box=document.createElement('div');item.append(box);code(box,url);btn(box,'Download-Link kopieren',()=>navigator.clipboard.writeText(url));btn(box,'Widerrufen',async()=>{await api('b2-revoke',null,secret);box.remove()})});
   if(clip.proof)btn(item,'Nachweis speichern',()=>{const a=document.createElement('a');a.download=clip.proof.clipId+'-Freigabe.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(clip.proof,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)});
   const hint=document.createElement('small');hint.textContent='Nach dem Speichern kann das Original lokal in das Schnittstudio importiert werden. Kein automatischer Cloud-Doppelupload.';item.append(hint);
  }}catch(e){say(e.message)}
 }
-async function saveB2Clip(clip,session=null,handle=null){
- if(!handle){if(typeof window.showSaveFilePicker!=='function')return say('Dieser Browser unterstützt kein sicheres Speichern großer B2-Dateien. Bitte einen kompatiblen Desktop-Browser verwenden.');handle=await window.showSaveFilePicker({suggestedName:'Phoenix-'+clip.id+'.'+(clip.mime==='video/quicktime'?'mov':clip.mime==='video/webm'?'webm':'mp4')});}
- const writer=await handle.createWritable();try{const mod=await import('./staged/b2-transfer/client.mjs');await mod.downloadB2({clip,api,writer,session,current:inboxSessionCurrent,progress:(n,total)=>say('Download '+Math.floor(n/total*100)+' %')});say('Original gespeichert. Für den Schnitt lokal importieren.');return handle;}catch(e){say(e.message);return null}
+async function saveB2Clip(clip,session=null,handle=null,privateApproved=false){
+ try{const fallback=!handle&&typeof window.showSaveFilePicker!=='function';if(fallback&&!privateApproved&&!confirm('Das Video vorübergehend im privaten Browserspeicher ablegen? Nach dem Sichern kannst du die temporäre Datei entfernen.'))return null;
+ if(!handle&&!fallback)handle=await window.showSaveFilePicker({suggestedName:'Phoenix-'+clip.id+'.'+(clip.mime==='video/quicktime'?'mov':clip.mime==='video/webm'?'webm':'mp4')});
+ const mod=await import('./staged/b2-transfer/local-save.mjs');const target=handle?{handle,writer:await handle.createWritable(),privateDisk:false,dispose:async()=>{}}:await mod.prepareTarget({clip,allowPrivateDisk:fallback});
+ await mod.receiveTarget({clip,api,target,session,current:inboxSessionCurrent,progress:(n,total)=>say('Download '+Math.floor(n/total*100)+' %')});
+ if(!target.privateDisk){say('Original gespeichert. Für den Schnitt lokal importieren.');return target.handle;}
+ const file=await target.handle.getFile(),url=URL.createObjectURL(file),msg=$('msg');say('Original lokal empfangen. ');const link=document.createElement('a');link.href=url;link.download=file.name;link.textContent='Original sichern';msg.append(link);const cleanup=async()=>{URL.revokeObjectURL(url);await target.dispose().catch(()=>{});link.remove()};btn(msg,'Temporäre Datei entfernen',cleanup);window.addEventListener('pagehide',()=>void cleanup(),{once:true});return null;
+ }catch(e){say(e.message);return null}
 }
 function renderClips(){
  const d=lastList;if(!d)return;
@@ -592,7 +598,7 @@ $('send').onclick=async()=>{
 }
 if(location.hash.startsWith('#g=')){$('guest').hidden=false;statusCheck().then(()=>guestPoster().catch(()=>code($('qr'),guestLink(ticket,guestEvent)))).catch(e=>{say(e.message);$('send').disabled=true})}
 else if(location.hash.startsWith('#b2d=')){
- $('download').hidden=false;$('get').onclick=async()=>{if(typeof window.showSaveFilePicker!=='function')return say('Bitte einen kompatiblen Desktop-Browser verwenden.');try{const handle=await window.showSaveFilePicker({suggestedName:'Phoenix-Original.mp4'});const secret=location.hash.slice(5);const {session,clip}=await api('b2-redeem',null,secret);await saveB2Clip(clip,session,handle)}catch(e){say(e.message)}}
+ $('download').hidden=false;$('get').onclick=async()=>{try{const fallback=typeof window.showSaveFilePicker!=='function';if(fallback&&(!navigator.storage?.getDirectory||!navigator.storage?.estimate))return say('Kein kompatibler lokaler Dateispeicher verfügbar.');if(fallback&&!confirm('Einmal-Link einlösen und vorübergehend im privaten Browserspeicher ablegen? Bei zu wenig Speicher kann die Freigabe trotzdem verbraucht sein.'))return;const handle=fallback?null:await window.showSaveFilePicker({suggestedName:'Phoenix-Original'});const secret=location.hash.slice(5);const {session,clip}=await api('b2-redeem',null,secret);await saveB2Clip(clip,session,handle,fallback)}catch(e){say(e.message)}}
 }
 else if(location.hash.startsWith('#d='))$('download').hidden=false
 else {

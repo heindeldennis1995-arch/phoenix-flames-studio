@@ -176,6 +176,12 @@ Deno.serve(async req=>{
   if(!await flag('used/'+h,'used'))return fail('Link bereits verwendet oder gesperrt.',410)
   return result
  }
+ // Separate team actions: current authenticated member, never a guest ticket or client-supplied actor.
+ if(['b2-team-list','b2-team-adopt','b2-team-revoke','b2-team-part'].includes(a||'')){
+  const bearer=req.headers.get('authorization')||'';if(!bearer.startsWith('Bearer '))return fail('Bitte anmelden.')
+  const {data,error}=await s.auth.getUser(bearer.slice(7));if(error||!data.user?.id)return fail('Kein Zugriff.')
+  const actor=data.user.id;return await b2Stage.team(q,actor,actor===Deno.env.get('PF_TRANSFER_OWNER_ID'))
+ }
  // Owner authorization exactly as before; tokens never leave owner actions.
   {
  const bearer=req.headers.get('authorization')||''
