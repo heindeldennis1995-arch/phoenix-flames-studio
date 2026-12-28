@@ -6,7 +6,7 @@ import {PART} from './policy.mjs';
 // Called only AFTER the original QR/event/consent checks. No new public credential.
 export function attachB2({s,terms,env,reply,fail}){
  const enabled=env('PF_B2_STAGING_ENABLED')==='true'&&env('PF_B2_OWNER_WORKFLOW_VERIFIED')==='true';
- const provider=()=>authorize({keyId:env('B2_KEY_ID'),key:env('B2_APPLICATION_KEY')});
+ const provider=()=>authorize({keyId:env('B2_TRANSFER_KEY_ID'),key:env('B2_TRANSFER_APPLICATION_KEY')});
  const transfer=createTransfer({ledger:supabaseLedger(s),provider,enabled,terms});
  const downloads=createDownloads({ledger:supabaseDownloads(s),provider,enabled});
  const team=createTeam({ledger:supabaseTeam(s),provider,enabled});

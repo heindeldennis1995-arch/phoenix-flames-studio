@@ -38,7 +38,7 @@ export function makeAuditHandler({env,fetcher=fetch,audit=auditAccount,now=Date.
     }
     return r;
    };
-   const result=await audit({inventory:{keyId:env('B2_AUDIT_KEY_ID'),key:env('B2_AUDIT_APPLICATION_KEY')},writer:{keyId:env('B2_KEY_ID'),key:env('B2_APPLICATION_KEY')},fetcher:tracedFetch,maxCalls:24});
+   const result=await audit({inventory:{keyId:env('B2_AUDIT_KEY_ID'),key:env('B2_AUDIT_APPLICATION_KEY')},writer:{keyId:env('B2_TRANSFER_KEY_ID'),key:env('B2_TRANSFER_APPLICATION_KEY')},fetcher:tracedFetch,maxCalls:24});
    return reply(200,{ok:true,complete:result.complete,accountScopeVerified:result.accountScopeVerified,privateBucketVerified:result.privateBucketVerified,baselineBytes:result.baselineBytes,storageHeadroom:result.storageHeadroom,buckets:result.buckets,inventoryCalls:result.calls,observedAt:new Date().toISOString(),snapshotAtomic:false});
   }catch(e){return reply(502,{ok:false,complete:false,accountScopeVerified:false,code:codes.has(e?.message)?e.message:'audit_failed',...(e?.message==='provider_error'&&providerFailure?providerFailure:{})});}
  };
