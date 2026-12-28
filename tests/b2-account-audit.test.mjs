@@ -34,3 +34,16 @@ test('inventory mismatch and audit cap fail closed',async()=>{for(const [opts,pa
 test('diagnostic authenticates before reading B2 or exposing metadata, denies GET',async()=>{let calls=0;const h=makeAuditHandler({env:k=>k==='SUPABASE_SERVICE_ROLE_KEY'?'test-secret':'',audit:async()=>{calls++;return {}}});for(const r of [new Request('https://test.local'),new Request('https://test.local',{method:'POST'}),new Request('https://test.local',{method:'POST',headers:{authorization:'Bearer bad'}})]){assert([403,405].includes((await h(r)).status))}assert.equal(calls,0)});
 test('diagnostic accepts exact project credential, reads separate secrets, outputs only aggregate, never enables',async()=>{const f=fixture();const env={SUPABASE_SERVICE_ROLE_KEY:'service',B2_AUDIT_KEY_ID:'audit',B2_AUDIT_APPLICATION_KEY:'secret',B2_KEY_ID:'write',B2_APPLICATION_KEY:'secret'};const h=makeAuditHandler({env:k=>env[k],fetcher:f.args.fetcher});const r=await h(new Request('https://test.local',{method:'POST',headers:{authorization:'Bearer service'}}));assert.equal(r.status,200);const j=await r.json();assert.equal(j.baselineBytes,230);assert.equal(j.activationAllowed,false);assert.equal(j.allocatableBytes,0);assert.equal(j.snapshotAtomic,false);assert.equal(j.accountId,undefined);assert(!JSON.stringify(j).includes('secret'));assert.equal(r.headers.get('cache-control'),'no-store')});
 test('diagnostic never leaks exception contents or creates headroom on error',async()=>{const h=makeAuditHandler({env:()=> 'service',audit:async()=>{throw Error('sensitive raw data')}});const r=await h(new Request('https://test.local',{method:'POST',headers:{authorization:'Bearer service'}}));assert.equal(r.status,502);const j=await r.json();assert.equal(j.code,'audit_failed');assert.equal(j.allocatableBytes,0);assert.equal(j.accountScopeVerified,false)});
+test('diagnostic-only high-entropy header authorizes without service-role but still never enables',async()=>{
+ const token='test-only-example-not-a-real-token-1234567';let calls=0;
+ const env={SUPABASE_SERVICE_ROLE_KEY:'service',B2_AUDIT_TEST_TOKEN:token};
+ const h=makeAuditHandler({env:k=>env[k],now:()=>Date.parse('2026-12-28T08:00:00Z'),audit:async()=>{calls++;return {complete:true,baselineBytes:0}}});
+ const request=new Request('https://test.local',{method:'POST',headers:{authorization:'Bearer unrelated-gateway-jwt','x-pf-audit-token':token}});
+ const r=await h(request);assert.equal(r.status,200);assert.equal(calls,1);assert.equal((await r.json()).activationAllowed,false);
+});
+test('diagnostic token fails closed if absent, incorrect, short, supplied in body or expired',async()=>{
+ const token='test-only-example-not-a-real-token-1234567';let calls=0;
+ const build=(secret,now)=>makeAuditHandler({env:k=>k==='B2_AUDIT_TEST_TOKEN'?secret:'',now:()=>Date.parse(now),audit:async()=>{calls++;return {}}});
+ const before='2026-12-28T08:00:00Z',after='2026-12-30T08:00:00Z';
+ for(const [h,opts] of [[build('',before),{headers:{'x-pf-audit-token':token}}],[build(token,before),{headers:{'x-pf-audit-token':token+'x'}}],[build('short',before),{headers:{'x-pf-audit-token':'short'}}],[build(token,before),{body:JSON.stringify({token})}],[build(token,after),{headers:{'x-pf-audit-token':token}}]]){const r=await h(new Request('https://test.local',{method:'POST',...opts}));assert.equal(r.status,403)}assert.equal(calls,0);
+});
