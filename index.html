@@ -7306,7 +7306,7 @@ transferAssign:(hash,cloud,event)=>{
  persist(next);render();
 }};})();</script><style id="pf203DiagnosticsCSS">#pf203Diagnostics{width:min(920px,94vw);max-height:88dvh;overflow:auto;background:var(--f-bg,#141518);color:inherit;border:1px solid var(--f-accent,#D8AA55);border-radius:16px;padding:20px}#pf203Diagnostics::backdrop{background:#000b}#pf203Diagnostics header{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px}#pf203Diagnostics[open]{display:block}#pf203Diagnostics:not([open]){display:none!important}</style><script id="pf203DiagnosticsJS">(()=>{'use strict';const d=document,nav=d.getElementById('fNav');if(!nav)return;const labs=['pfHybrid07Lab','pf08Lab'].map(id=>d.getElementById(id)).filter(Boolean);if(!labs.length)return;const panel=d.createElement('dialog');panel.id='pf203Diagnostics';panel.setAttribute('aria-label','Systemdiagnose');const header=d.createElement('header'),title=d.createElement('h2'),close=d.createElement('button');title.textContent='Systemdiagnose';close.type='button';close.textContent='Schließen';close.onclick=()=>panel.close();header.append(title,close);const note=d.createElement('p');note.textContent='Lokale Testlabore · keine echten Cloud-Übertragungen';panel.append(header,note);d.body.append(panel);for(const lab of labs)panel.append(lab);const b=d.createElement('button');b.type='button';b.textContent='⚙ Systemdiagnose';b.setAttribute('aria-label','Systemdiagnose öffnen');b.onclick=()=>{if(!panel.open)panel.showModal()};nav.append(b);panel.addEventListener('close',()=>b.focus());})();</script><script id="pfLiveDeployment">(()=>{
 'use strict';
-const version='2.0.10.4-live.19', revision=21, schema=1;
+const version='2.0.10.4-live.19', revision=22, schema=1;
 const d=document, nav=d.getElementById('fNav');
 if(!nav)return;
 const button=d.createElement('button'); button.type='button';button.textContent='↻ Studio-Updates';nav.append(button);
@@ -8037,6 +8037,45 @@ const timelineMore=one('.pf73-nav'),workflow=q('pf19Workflow');if(timelineMore&&
 let active=null;
 function update(){const next=d.body.dataset.pf16View==='studio'&&!d.body.classList.contains('fHomeOpen');if(active===next)return;active=next;d.body.classList.toggle('pfCleanEdit',next);importBtn.hidden=menu.hidden=!next;if(next){for(const {node,target} of slots)target.append(node);}else{if(drawer.open)drawer.close();for(const {node,anchor} of slots)anchor.after(node);}}
 new MutationObserver(update).observe(d.body,{attributes:true,attributeFilter:['class','data-pf16-view']});update();
+})();
+</script>
+<style id="pfNavigationFocusCSS">
+body.pfFoundation.pfNavFocus #fNav{display:none!important}
+body.pfFoundation.pfNavFocus{padding-left:0!important;padding-bottom:0!important}
+body.pfFoundation.fFocus{padding-bottom:0!important}
+#fMonitorBar #pfNavigationFocus,#fMonitorBar #fFocus{white-space:nowrap;min-width:0}
+#fMonitorBar #pfNavigationFocus[aria-pressed=true],#fMonitorBar #fFocus[aria-pressed=true]{color:var(--pf-ui-accent,var(--f-accent));border-color:currentColor}
+</style>
+<script id="pfNavigationFocusJS">
+(()=>{'use strict';
+ const d=document,body=d.body,nav=d.getElementById('fNav'),bar=d.getElementById('fMonitorBar'),cinema=d.getElementById('fFocus');
+ if(!nav||!bar||!cinema||d.getElementById('pfNavigationFocus'))return;
+ const focus=d.createElement('button');focus.type='button';focus.id='pfNavigationFocus';
+ focus.textContent='Fokus';focus.title='Nur die Symbol-Navigation ausblenden';focus.setAttribute('aria-controls','fNav');
+ cinema.textContent='Cinema';cinema.title='Cinema-Modus: Vorschau vergrößern';cinema.setAttribute('aria-label','Cinema-Modus');
+ bar.append(focus,cinema);
+ const inStudio=()=>body.dataset.pf16View==='studio'&&!body.classList.contains('fHomeOpen');
+ const active=()=>body.classList.contains('pfNavFocus');
+ function sync(){
+  const studio=inStudio();
+  if(!studio&&(active()||body.classList.contains('fFocus'))){body.classList.remove('pfNavFocus','fFocus');}
+  focus.hidden=cinema.hidden=!studio;
+  focus.setAttribute('aria-pressed',String(active()));
+  focus.setAttribute('aria-label',active()?'Symbol-Navigation einblenden':'Symbol-Navigation ausblenden');
+  cinema.setAttribute('aria-pressed',String(body.classList.contains('fFocus')));
+ }
+ function setFocus(value){
+  if(value&&!inStudio())return;
+  if(value){const settings=d.getElementById('fSettings');if(settings)settings.hidden=true;}
+  body.classList.toggle('pfNavFocus',value);sync();
+ }
+ focus.addEventListener('click',()=>setFocus(!active()));
+ cinema.addEventListener('click',sync);
+ d.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.defaultPrevented&&active()&&!d.querySelector('dialog[open]')){setFocus(false);focus.focus({preventScroll:true});}
+ });
+ new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class','data-pf16-view']});
+ sync();
 })();
 </script>
 </body></html>

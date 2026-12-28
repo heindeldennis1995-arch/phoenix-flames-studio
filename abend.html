@@ -56,7 +56,7 @@ summary{font-weight:600;color:#ffe1bb}footer h2{font-size:16px;margin:0}footer h
 #admin .eventActive{color:#a7dca8}#admin .eventEnded{color:#d8c8bf}#admin #stop{border-color:#b78a68;font-size:14px}
 </style><style id="pfFireUnified">:root{--pf-fire-bg:#0e0c11;--pf-fire-panel:#211c21;--pf-fire-text:#fff4df;--pf-fire-muted:#d8c8bf;--pf-fire-accent:#ffb36b;--pf-fire-border:#faac663d;--pf-fire-action:linear-gradient(110deg,#ff8543,#ffcd87);--pf-fire-hero:radial-gradient(ellipse at 80% 0,#482019,transparent 65%),linear-gradient(145deg,#2b1d1e,#19151c 75%);--pf-fire-input:#30272c}
 body{background:radial-gradient(ellipse 500px 430px at 50% 140px,#482019 0%,#1b1116 53%,transparent 100%),var(--pf-fire-bg);color:var(--pf-fire-text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{color:var(--pf-fire-accent)}article,details{background:var(--pf-fire-panel);border-color:var(--pf-fire-border);border-radius:20px}#guest article,#admin #eventCard{background:var(--pf-fire-hero);border-color:var(--pf-fire-border)}button,input{background:var(--pf-fire-input);border-color:var(--pf-fire-border);border-radius:12px}button.primary,button#send{background:var(--pf-fire-action);color:#281000;border:0}button:disabled{opacity:.55}#guest h1 em,b{color:var(--pf-fire-accent)}p,small,footer{color:var(--pf-fire-muted)}progress,.rule input{accent-color:var(--pf-fire-accent)}#choose{border-color:var(--pf-fire-accent)}footer details{border-radius:0;background:none}#legalBtn{background:none;border:none}#admin h1,#download h1{font:normal clamp(32px,9vw,45px)/1.07 Georgia,serif;letter-spacing:-.025em}</style>
-<main><header><svg width="30" height="38" viewBox="0 0 30 38"><path fill="#f96" d="M14 0Q35 18 26 31Q22 37 15 37Q-4 34 3 12L9 20Q16 12 14 0"/><path fill="#ffda97" d="M16 17Q28 34 15 37Q5 34 11 25L14 29Z"/></svg>PHOENIX FLAMES</header><div id="info">REEL TRANSFER</div>
+<style id="pfGuestQueueCSS">#uploadQueue{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}#uploadQueue[hidden],#batchRights[hidden]{display:none!important}#uploadQueue li{background:#ffffff08;border:1px solid var(--pf-fire-border);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}#uploadQueue span{font-size:12px;display:block;color:var(--pf-fire-muted)}#uploadQueue progress{margin:4px 0;height:7px}#batchRights{display:block;color:var(--pf-fire-muted);font-size:12px}</style><main><header><svg width="30" height="38" viewBox="0 0 30 38"><path fill="#f96" d="M14 0Q35 18 26 31Q22 37 15 37Q-4 34 3 12L9 20Q16 12 14 0"/><path fill="#ffda97" d="M16 17Q28 34 15 37Q5 34 11 25L14 29Z"/></svg>PHOENIX FLAMES</header><div id="info">REEL TRANSFER</div>
 <div id="msg" role="status"></div>
 <section id="guest" hidden><div id="sky" aria-hidden="true">
 <svg viewBox="0 0 340 172" fill="none">
@@ -71,11 +71,11 @@ body{background:radial-gradient(ellipse 500px 430px at 50% 140px,#482019 0%,#1b1
 <path fill="url(#fire)" d="M166 135Q169 115 159 88Q154 71 170 58Q177 52 159 45Q180 47 185 56L196 64Q173 58 173 73Q185 97 166 135M157 109Q135 126 115 119Q134 134 155 119Q171 134 141 153Q172 144 157 109M180 104Q191 124 220 119Q207 129 184 121Q196 144 168 160Q186 133 180 104"/>
 <path d="M170 14L173 25L183 28L173 31L170 42L167 31L157 28L167 25Z" fill="#ffdb91"/></svg></div>
 <div id="intro"><h1>Unser Feuer.<br><em>Dein Blick.</em></h1><p>Welcher Moment ist dir geblieben? Zeig uns den Abend aus deiner Perspektive.</p></div>
-<div id="thanks" hidden tabindex="-1"><h2>Danke für deinen Blick aufs Feuer!</h2><p>Auf der Bühne sehen wir nie, was du siehst. Jetzt können wir diesen Moment mit dir noch einmal erleben.</p><b id="receipt"></b><small>Bewahre die Clipnummer für Rückfragen auf. Dein Video ist mit Nutzungsfreigabe eingegangen. Es wird nicht automatisch veröffentlicht.</small><button class="primary" id="again">Weiteres Video auswählen</button></div>
+<div id="thanks" hidden tabindex="-1"><h2>Danke für deinen Blick aufs Feuer!</h2><p>Auf der Bühne sehen wir nie, was du siehst. Jetzt können wir diesen Moment mit dir noch einmal erleben.</p><b id="receipt"></b><small>Bewahre die Clipnummern für Rückfragen auf. Deine Videos sind mit Nutzungsfreigabe eingegangen. Es wird nicht automatisch veröffentlicht.</small><button class="primary" id="again">Weitere Videos auswählen</button></div>
 <article id="panel"><b id="count">Verbindung wird geprüft …</b>
-<label id="choose">＋ Video auswählen<small>MP4, MOV oder WebM · max. 45 MB</small>
-<input id="clip" type="file" accept="video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm"></label>
-<video id="preview" hidden muted controls playsinline preload="metadata" aria-label="Lokale Videovorschau"></video><small id="picked"></small>
+<label id="choose">＋ Videos auswählen<small>MP4, MOV oder WebM · max. 45 MB je Datei</small>
+<input id="clip" type="file" multiple accept="video/*,.mov,.mp4,.webm"></label>
+<video id="preview" hidden muted controls playsinline preload="metadata" aria-label="Lokale Videovorschau"></video><small id="picked"></small><ol id="uploadQueue" hidden aria-label="Upload-Warteschlange"></ol><small id="batchRights" hidden>Die folgenden Freigaben gelten für alle ausgewählten Clips. Bei unterschiedlichen Zustimmungen bitte getrennt senden.</small>
 <div class="brief">
 <label class="rule"><input id="ok" type="checkbox" required><span>Ich bin 18+, habe alle Rechte und Zustimmungen. Keine Minderjährigen im Clip. Phoenix Flames darf mein Video weltweit und unbefristet bearbeiten und für Social Media und Eigenwerbung veröffentlichen.</span></label>
 <label class="rule"><input id="consent" type="checkbox" required>Ich erlaube die Datenverarbeitung für Upload, Sichtung und Freigabe.</label>
@@ -397,11 +397,12 @@ function sparks(){
  $('sky').append(point)
  }
 }
-function celebrate(slot){
+function celebrate(slots){
+ const list=Array.isArray(slots)?slots:[slots]
  $('msg').textContent=''
  $('panel').hidden=$('intro').hidden=true
  $('thanks').hidden=false
- $('receipt').textContent=(guestEvent?.name||legacyPoster.name)+' · CLIP '+String(slot).padStart(2,'0')+' · R1'
+ $('receipt').textContent=(guestEvent?.name||legacyPoster.name)+' · '+list.map(slot=>'CLIP '+String(slot).padStart(2,'0')).join(' / ')+' · R1'
  $('guest').classList.add('won')
  $('thanks').focus({preventScroll:true})
  window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})
@@ -439,8 +440,20 @@ function resetPreview(){
  if(localURL)URL.revokeObjectURL(localURL)
  localURL=''
 }
-const chunk=5000000,mb=n=>(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+' MB'
-let remaining=150000000,busy=false,available=false
+const chunk=5000000,MAX_TRANSFER_FILE=45000000,MAX_TRANSFER_FILES=10;
+const mb=n=>(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:2})+' MB'
+let remaining=150000000,busy=false,available=false,queue=[]
+function renderQueue(){
+ const list=$('uploadQueue');list.replaceChildren();list.hidden=!queue.length
+ $('batchRights').hidden=queue.length<2
+ for(const [index,row] of queue.entries()){
+  const li=document.createElement('li'),name=document.createElement('b'),progress=document.createElement('progress'),state=document.createElement('span')
+  name.textContent=row.file.name+' · '+mb(row.file.size)
+  progress.max=100;progress.value=row.progress;progress.setAttribute('aria-label','Fortschritt '+(index+1)+': '+row.file.name)
+  state.textContent=row.status+(row.slot?' · Clip '+row.slot:'')+' · '+row.progress+' %'
+  li.append(name,progress,state);list.append(li)
+ }
+}
 async function statusCheck(){
  const d=await api('status');
  guestEvent=d.event||legacyPoster;
@@ -454,17 +467,24 @@ async function statusCheck(){
  $('send').disabled=busy
 }
 $('clip').onchange=()=>{
- const f=$('clip').files[0]
+ if(busy)return;
+ const files=Array.from($('clip').files)
  resetPreview()
  $('ok').checked=$('consent').checked=false;setPersonal(false)
- if(f&&f.size<=45000000){
- const v=$('preview');localURL=URL.createObjectURL(f)
- v.src=localURL;v.hidden=false
- v.onerror=()=>{if(v.hasAttribute('src')){v.hidden=true;$('picked').textContent=f.name+' · Vorschau hier nicht verfügbar.'}}
- }
  $('meter').hidden=true;say('');$('send').textContent='Freigeben und senden ↑'
- $('picked').textContent=f?f.name+' · '+mb(f.size):''
- if(f&&f.size>45000000)say('Das Video ist '+mb(f.size)+' groß. Bitte kürze es auf höchstens 45 MB.')
+ queue=[]
+ if(files.length>MAX_TRANSFER_FILES){
+  $('clip').value='';$('picked').textContent='';renderQueue();return say('Bitte höchstens 10 Clips gleichzeitig auswählen.')
+ }
+ queue=files.map(file=>({file,progress:0,status:file.size<16||file.size>MAX_TRANSFER_FILE?'Dateigröße ungültig':'Wartet',slot:null,personal:null}))
+ const first=queue.find(row=>row.status==='Wartet')?.file
+ if(first){
+  const v=$('preview');localURL=URL.createObjectURL(first);v.src=localURL;v.hidden=false
+  v.onerror=()=>{if(v.hasAttribute('src'))v.hidden=true}
+ }
+ $('picked').textContent=files.length?files.length+' '+(files.length===1?'Video':'Videos')+' · '+mb(files.reduce((n,f)=>n+f.size,0)):''
+ renderQueue()
+ if(queue.some(row=>row.status==='Dateigröße ungültig'))say('Mindestens ein Video überschreitet 45 MB oder ist leer. Bitte ändere die Auswahl; es wird noch nichts übertragen.')
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 let lastKey,lastFile
@@ -477,57 +497,71 @@ async function session(f){
  lastFile=f;lastKey=key
  return key
 }
+async function uploadGuestRow(row,personal){
+ const f=row.file
+ if(row.personal!==null&&row.personal!==personal)throw Error('Die optionale Freigabe muss dem begonnenen Upload entsprechen.')
+ row.personal=personal
+ const rightsQuery='&terms=PF-2026-12-26-R1&rights=yes&license=yes&consent=yes&personal='+personal
+ const key=await session(f),n=Math.ceil(f.size/chunk),cache='pf-next-'+key
+ let start=0
+ try{start=Number(sessionStorage.getItem(cache))||0}catch{}
+ if(!Number.isSafeInteger(start)||start<0||start>=n)start=0
+ row.status='Wird übertragen';row.progress=Math.floor(start*chunk/f.size*100);renderQueue()
+ if(!start&&f.size>remaining)say('Restplatz wird geprüft …')
+ let result
+ for(let i=start;i<n;i++){
+  const part=f.slice(i*chunk,(i+1)*chunk,'application/octet-stream')
+  for(let attempt=0;;attempt++){
+   $('step').textContent=(attempt?'Neuer Versuch · ':'')+f.name+' · Abschnitt '+(i+1)+' von '+n+' · '+mb(i*chunk)+' bestätigt'
+   try{
+    result=await api('part&i='+i+'&size='+f.size+'&key='+key+rightsQuery,part)
+    if(!result.ok)throw Error('Bestätigung fehlt.')
+    if(result.version!=='PF-2026-12-26-R1')throw Error('Freigabe nicht bestätigt. Bitte Seite neu laden.')
+    break
+   }catch(e){
+    if(attempt>=2||/Freigabe|beendet|genug Platz|ungültig|auswählen/i.test(e.message))throw e
+    await pause(1200*(attempt+1))
+   }
+  }
+  if(i<n-1)try{sessionStorage.setItem(cache,String(i+1))}catch{}
+  row.progress=Math.floor(Math.min((i+1)*chunk,f.size)/f.size*100)
+  $('bar').value=row.progress;$('percent').textContent=row.progress+' %';renderQueue()
+ }
+ if(!result.complete||!result.slot)throw Error('Bestätigung fehlt.')
+ row.status='Gespeichert';row.slot=result.slot;row.progress=100;renderQueue()
+}
 $('send').onclick=async()=>{
  if(busy||!available)return
- const f=$('clip').files[0]
- if(!f||f.size>45000000||f.size<16)return say('Bitte einen Clip mit maximal 45 MB auswählen.')
+ if(!queue.length||queue.some(row=>row.file.size>MAX_TRANSFER_FILE||row.file.size<16))return say('Bitte gültige Clips mit maximal 45 MB je Datei auswählen.')
  if(!$('ok').checked)return say('Bitte bestätige die Weitergabe und Nutzungsrechte.')
  if(!$('consent').checked)return say('Bitte bestätige die Verarbeitung für die Einsendung.')
  const personal=$('personal').getAttribute('aria-pressed')==='true'?'yes':'no'
- const rightsQuery='&terms=PF-2026-12-26-R1&rights=yes&license=yes&consent=yes&personal='+personal
+ if(queue.some(row=>!row.slot&&row.personal!==null&&row.personal!==personal))return say('Bitte dieselbe optionale Freigabe wie beim begonnenen Upload wählen.')
  $('preview').pause()
  $('guest').classList.add('sending')
  $('personal').disabled=$('consent').disabled=true
  busy=true;$('send').disabled=$('clip').disabled=$('ok').disabled=true
- $('meter').hidden=false;$('bar').value=0;$('percent').textContent='0 %';$('step').textContent='Datei wird geprüft …'
+ $('meter').hidden=false;$('bar').value=0;$('percent').textContent='0 %';$('step').textContent='Dateien werden geprüft …'
  $('send').textContent='Wird übertragen …';say('')
  $('meter').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})
+ let active=null
  try{
- const key=await session(f),n=Math.ceil(f.size/chunk)
- const cache='pf-next-'+key
- let start=0
- try{start=Number(sessionStorage.getItem(cache))||0}catch{}
- if(!start&&f.size>remaining)say('Restplatz wird geprüft …')
- let result
- for(let i=Math.min(start,n-1);i<n;i++){
- $('bar').value=Math.floor(i*chunk/f.size*100)
- $('percent').textContent=$('bar').value+' %'
- const part=f.slice(i*chunk,(i+1)*chunk,'application/octet-stream')
- for(let attempt=0;;attempt++){
- $('step').textContent=(attempt?'Neuer Versuch · ':'')+'Abschnitt '+(i+1)+' von '+n+' · '+mb(i*chunk)+' von '+mb(f.size)+' bestätigt'
- try{
- result=await api('part&i='+i+'&size='+f.size+'&key='+key+rightsQuery,part)
- if(!result.ok)throw Error('Bestätigung fehlt.')
- break
+  for(const row of queue){
+   if(row.slot)continue
+   active=row;$('bar').value=row.progress;$('percent').textContent=row.progress+' %'
+   await uploadGuestRow(row,personal)
+   await statusCheck().catch(()=>{$('count').textContent='Speicherstand wird beim nächsten Abschnitt serverseitig geprüft.'})
+  }
+  $('step').textContent='Alle ausgewählten Videos vollständig gespeichert.'
+  const slots=[...new Set(queue.map(row=>row.slot))]
+  resetPreview();$('consent').checked=false;setPersonal(false);celebrate(slots)
+  $('clip').value='';$('ok').checked=false;$('picked').textContent='';queue=[];renderQueue()
+  $('send').textContent='Weitere Videos auswählen'
  }catch(e){
- if(attempt>=2||/Freigabe|beendet|genug Platz|ungültig|auswählen/i.test(e.message))throw e
- await pause(1200*(attempt+1))
- }
- }
- if(i<n-1)try{sessionStorage.setItem(cache,String(i+1))}catch{}
- const pct=Math.floor(Math.min((i+1)*chunk,f.size)/f.size*100)
- $('bar').value=pct;$('percent').textContent=pct+' %'
- }
- if(result.version!=='PF-2026-12-26-R1')throw Error('Freigabe nicht bestätigt. Bitte Seite neu laden.');if(!result.complete)throw Error('Bestätigung fehlt.')
- $('step').textContent=mb(f.size)+' vollständig gespeichert.'
- resetPreview();$('consent').checked=false;setPersonal(false);celebrate(result.slot)
- $('clip').value='';$('ok').checked=false;$('picked').textContent=''
- $('send').textContent='Weiteres Video auswählen'
- await statusCheck().catch(()=>{$('count').textContent='Übertragung abgeschlossen.'})
- }catch(e){
- $('step').textContent='Übertragung unterbrochen.'
- $('send').textContent='Erneut versuchen'
- say(e.message==='Failed to fetch'?'Verbindung unterbrochen. Bitte erneut versuchen.':e.message)
+  if(active&&!active.slot){active.status='Unterbrochen';renderQueue()}
+  $('step').textContent='Übertragung unterbrochen. Fertige Dateien werden beim erneuten Versuch übersprungen.'
+  $('send').textContent='Erneut versuchen'
+  say(e.message==='Failed to fetch'?'Verbindung unterbrochen. Bitte erneut versuchen.':e.message)
  }finally{$('guest').classList.remove('sending');$('personal').disabled=$('consent').disabled=false;busy=false;$('send').disabled=$('clip').disabled=$('ok').disabled=false}
 }
 if(location.hash.startsWith('#g=')){$('guest').hidden=false;statusCheck().then(()=>guestPoster().catch(()=>code($('qr'),guestLink(ticket,guestEvent)))).catch(e=>{say(e.message);$('send').disabled=true})}
