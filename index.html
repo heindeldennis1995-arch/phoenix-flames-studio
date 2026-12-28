@@ -5352,8 +5352,9 @@ function rippleSignature(data){return JSON.stringify([data.clips,data.captions,d
 function refresh(){try{const p=plan(),r=makeRipple(p,projectData());rippleImpact.textContent=Object.entries(r.stats).map(([k,v])=>`${k}: ${v.moved} verschoben${v.locked?' / '+v.locked+' gesperrt':''}${v.outside?' / '+v.outside+' außerhalb':''}${v.crossing?' / '+v.crossing+' Konflikt':''}`).join(' · ')||'Keine zeitgebundenen Zusatzelemente.';if(r.conflicts.length)throw Error(r.conflicts.join(' · '));range.style.left=(p.a/state.duration*100)+'%';range.style.width=((p.b-p.a)/state.duration*100)+'%';summary.textContent=`Quelle: ${fmt(p.a)} – ${fmt(p.b)} · Clip: ${fmt(p.oldLength)} → ${fmt(p.newLength)} · Projekt: ${fmt(state.total)} → ${fmt(state.total+p.delta)} · Tempo: ${p.rate}×${p.n>1?' · '+p.n+' Abschnitte':''}${r.outside?' · '+r.outside+' Zusatzelement(e) außerhalb neuer Dauer':''}`;msg.textContent='';apply.disabled=!p.changed}catch(e){summary.textContent='Kein gültiger neuer Bereich';msg.textContent=e.message;apply.disabled=true}}
 function configure(){const slip=mode.value==='slip',split=mode.value==='split',rangeMode=mode.value==='range',rateMode=mode.value==='rate';controls.hidden=!(slip||split||rangeMode||rateMode);controls.style.display=controls.hidden?'none':'grid';endLabel.hidden=!rangeMode;stepLabel.hidden=!slip;adjust.hidden=!slip;adjust.style.display=slip?'flex':'none';const labelText=split?'Anzahl Abschnitte':rateMode?'Clip-Tempo (0,25–4×)':'Neuer Start im Original (s)';label.firstChild.nodeValue=labelText;value.setAttribute('aria-label',labelText);value.min=split?'2':rateMode?'0.25':'0';value.max=split?String(Math.min(50,3001-state.count)):rateMode?'4':String(rangeMode?state.duration:Math.max(0,state.duration-(state.end-state.start)));value.step=split?'1':'any';value.value=split?'2':rateMode?String(state.rate):String(state.start);endValue.max=String(state.duration);endValue.value=String(state.end);hint.textContent=(slip?'Clipdauer und Tempo bleiben erhalten.':split?'Die Gesamtlänge bleibt erhalten; Quellmarkierungen werden den Teilclips zugeordnet.':'Nachfolgende Hauptclips verschieben sich, wenn sich die Dauer ändert.')+' Texte, Musik und Zusatzspuren bleiben auf absoluten Projektzeiten; Inhalte am Projektende können außerhalb des neuen Schnitts liegen. Quellmarkierungen folgen dem Material. Optional können ausgewählte Zusatzspuren unten mitverschoben werden.';refresh()}
 function shift(dir){if(!state)return;const fps=Number($('fps').value)||30;const delta=step.value==='frame'?state.speed/fps:Number(step.value);const max=Math.max(0,state.duration-(state.end-state.start));value.value=String(round(Math.min(max,Math.max(0,(Number.isFinite(value.valueAsNumber)?value.valueAsNumber:state.start)+dir*delta))));refresh()}
-function show(){if(busy||restoring||d.querySelector('dialog[open]'))return;const c=segments[selectedClip],a=c&&mediaFor(c.assetId);if(!a?.url||!Number.isFinite(a.duration)||a.duration<=0)return;opener=d.activeElement;stopPreview();state={ref:c,index:selectedClip,start:c.start,end:c.end,duration:a.duration,url:a.url,speed:segmentSpeed(c),rate:c.rate,offset:clipOffset(selectedClip),at:playhead,count:segments.length,total:totalDuration(),signature:JSON.stringify(c)};const data=projectData();state.rippleSignature=rippleSignature(data);for(const [k,c] of rippleFields){c.checked=false;c.disabled=!!data.settings.multiTrack?.tracks?.[k]?.locked;c.parentElement.title=c.disabled?'Spur gesperrt':''}ripplePanel.open=false;meta.textContent=`Clip ${selectedClip+1} · ${a.name} · Original ${fmt(a.duration)}`;mode.value='slip';configure();dialog.showModal()}
+function show(initialMode='slip',initialRate=null){if(busy||restoring||d.querySelector('dialog[open]'))return false;const c=segments[selectedClip],a=c&&mediaFor(c.assetId);if(!a?.url||!Number.isFinite(a.duration)||a.duration<=0)return;opener=d.activeElement;stopPreview();state={ref:c,index:selectedClip,start:c.start,end:c.end,duration:a.duration,url:a.url,speed:segmentSpeed(c),rate:c.rate,offset:clipOffset(selectedClip),at:playhead,count:segments.length,total:totalDuration(),signature:JSON.stringify(c)};const data=projectData();state.rippleSignature=rippleSignature(data);for(const [k,c] of rippleFields){c.checked=false;c.disabled=!!data.settings.multiTrack?.tracks?.[k]?.locked;c.parentElement.title=c.disabled?'Spur gesperrt':''}ripplePanel.open=false;meta.textContent=`Clip ${selectedClip+1} · ${a.name} · Original ${fmt(a.duration)}`;mode.value=initialMode;configure();if(initialMode==='rate'&&initialRate!==null){value.value=String(initialRate);refresh()}dialog.showModal();return true}
 function commit(){let rollback=null;try{const p=plan(),s=state;if(apply.disabled||!p.changed)return;const replacement=pf2220ReplaceClip(s.ref,p,uid),next=segments.slice(),data=projectData(),r=typeof makeRipple==='function'?makeRipple(p,data):null;if(r?.conflicts.length)throw Error(r.conflicts.join(' · '));const markers=pf2220SplitMarkers(r?.markers||reelMarkers,s.ref,replacement).map(m=>({...m}));next.splice(s.index,1,...replacement);const changed=!!r?.moved,nextSettings=changed?{...data.settings,multiTrack:{...data.settings.multiTrack,items:r.items},design:{...data.settings.design,layers:r.layers},markers}:{...data.settings,markers};validateProject({...data,clips:next,captions:changed?r.captions:data.captions,settings:nextSettings});stopPreview();rollback={segments,markers:reelMarkers,selection:selectedClip,history:history.slice(),historyPosition,playhead,...(changed?{captions,layers:textLayers,items:data.settings.multiTrack.items}: {})};saveHistory();segments=next;reelMarkers=markers;if(changed){window.pf2221TrackStarts(r.items);captions=r.captions;textLayers=r.layers;renderCaptions();renderLayerEditor();renderLayerTrack()}selectedClip=s.index;clearResult();renderTimeline();updatePlayhead(playhead);saveHistory();rollback=null;dialog.close();status('Präzisionsbearbeitung angewendet. Rückgängig verfügbar.');if(mediaFor(locate(playhead)?.clip.assetId)?.url)void showAt(playhead,{preserveSelection:true}).catch(e=>status(e.message,true))}catch(e){if(rollback){segments=rollback.segments;reelMarkers=rollback.markers;selectedClip=rollback.selection;history=rollback.history;historyPosition=rollback.historyPosition;if(rollback.items){captions=rollback.captions;textLayers=rollback.layers;try{window.pf2221TrackStarts(rollback.items)}catch{}try{renderCaptions();renderLayerEditor();renderLayerTrack()}catch{}}try{renderTimeline();updatePlayhead(rollback.playhead);historyButtons()}catch{}}msg.textContent=e.message;apply.disabled=true}}
+window.pfVP12PrecisionOpen=(mode,rate=null)=>{if(!pf2243Owns(segments[selectedClip])||playing||sourceImport||pf2214RestoreGate.held||!['slip','range','rate','trimStart','trimEnd','split'].includes(mode)||(rate!==null&&(!Number.isFinite(rate)||rate<.25||rate>4)))return false;return show(mode,rate)};
 mode.onchange=configure;value.oninput=endValue.oninput=refresh;dialog.addEventListener('close',()=>{state=null;if(opener?.isConnected)opener.focus({preventScroll:true})});const old=renderInspector;renderInspector=function(...args){const result=old.apply(this,args);const root=$('clipFields'),c=segments[selectedClip];if(pf2243Selected(c)&&root){const b=B('Präzisionsbearbeitung …',()=>{if(pf2243Owns(c))show()});b.id='pf230Open';b.disabled=busy||restoring||!mediaFor(c.assetId)?.url;root.append(b)}return result};renderInspector();
 })();
 </script>
@@ -7219,7 +7220,7 @@ let popup=null,raf=0;function mirror(){if(!popup||popup.closed){popup=null;raf=0
 const old=d.querySelector('.pf-brand-nav');if(old){const menu=d.createElement('details');menu.id='fLegacyLinks';menu.innerHTML='<summary>Weitere Bereiche</summary>';for(const a of old.querySelectorAll('a')){if(/Projekt Review|Project Review|Website/i.test(a.textContent)){const b=d.createElement('button');b.type='button';b.textContent=a.textContent.trim();b.onclick=()=>a.click();menu.append(b)}}q('fNav')?.append(menu)}const w=d.querySelector('.workspace');const key='pf-recovery-panels';if(w){try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&typeof saved.left==='boolean'&&typeof saved.right==='boolean')window.pf206Panels?.set(saved.left,saved.right)}catch{}new MutationObserver(()=>{try{localStorage.setItem(key,JSON.stringify({left:!w.classList.contains('pf16-hide-left'),right:!w.classList.contains('pf16-hide-right')}))}catch{}resize()}).observe(w,{attributes:true,attributeFilter:['class']});}const audio=q('pf67audio');if(audio){const dest=d.createElement('details');dest.innerHTML='<summary>Audio-Inspektor · J-/L-Cut</summary>';editor?.prepend(dest);if(editor)dest.append(audio);const b=d.createElement('button');b.type='button';b.textContent='J-/L-Cut';b.onclick=()=>{window.pf206Panels?.set(!w.classList.contains('pf16-hide-left'),true);dest.open=true;audio.open=true;dest.scrollIntoView({block:'nearest'})};d.querySelector('.pf181bar')?.append(b)}window.pfPreview11={fit,resize};})();</script><style id="pfUnifiedCSS">#fHome .uHero,#uCloudManager .uHero{padding:24px;background:linear-gradient(120deg,var(--f-panel),#30271a);border-radius:var(--f-radius)}#uCloudManager .uHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px}#uCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.uCard{background:var(--f-panel);border-radius:16px;overflow:hidden;padding:14px;min-width:0}.uVisual{aspect-ratio:16/9;background:radial-gradient(ellipse at center,#594326,#101114 75%);display:grid;place-content:center;text-align:center;gap:8px;color:var(--f-accent)}.uVisual{position:relative;overflow:hidden}.uVisual img{position:absolute;inset:0}.uVisual small{position:relative;z-index:1;background:#141518cc;padding:4px 8px;border-radius:6px;align-self:end}.uVisual span{font-size:32px}.uActions{display:flex;gap:8px;flex-wrap:wrap}.uCard h3{margin:12px 0 4px}.uCard p{margin:4px 0}.uCard details{margin-top:10px}#uStatus{color:var(--f-accent)}#uSearch{max-width:320px}.uCard label{display:grid;gap:4px;margin-top:12px}.uCard select{width:100%;min-width:0}.uMediaRef{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid #ffffff15;overflow-wrap:anywhere}.uEventCard{min-height:54px;text-align:left}.uEventCard[aria-pressed=true]{border-color:var(--f-accent);color:var(--f-accent)}#uCards{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1250px){#uCards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#uCards{grid-template-columns:minmax(0,1fr)}#uSearch{max-width:100%}.uActions button,.uActions select{min-height:44px}}.pf181bar{position:sticky!important;top:0;z-index:5;background:var(--f-panel,#23252B)}@media(min-width:1100px){body.pfFoundation #fStage{height:clamp(160px,36dvh,560px)}} 
 #uCloudManager{grid-column:1/-1;min-width:0;padding:16px;background:var(--f-bg);border-radius:var(--f-radius);margin-bottom:16px}#uCloudManager button{min-height:40px}#uCloudManager .primary{background:var(--f-accent);color:#141518}.uHomeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:16px}.uHomeGrid h2{margin:8px 0}.uHomeGrid button{margin:4px 0}.uHomeGrid p{overflow-wrap:anywhere}
 .uCompactProjects{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}.uCompactProjects h2{flex:1 1 160px;margin:0!important}.uCompactProjects .uActions{display:flex!important;flex:1 1 220px;align-items:center;gap:8px}.uCompactProjects input{min-width:100px!important;width:auto!important;flex:1}.uCompactProjects>button{width:auto!important;flex:0 0 auto}.uCompactProjects details{flex:0 0 auto}.uCompactProjects select{max-width:180px}.uCompactProjects summary{cursor:pointer}
-</style><script id="pfUnifiedJS">(()=>{'use strict';const d=document,q=x=>d.getElementById(x),home=q('fHome');if(!home)return;document.documentElement.dataset.pfStudioVersion='2.0.10.4-live.21';d.title='Phoenix Flames Studio V2.0.10.4 · Live 1.21 Visible Progress V1.1';
+</style><script id="pfUnifiedJS">(()=>{'use strict';const d=document,q=x=>d.getElementById(x),home=q('fHome');if(!home)return;document.documentElement.dataset.pfStudioVersion='2.0.10.4-live.22';d.title='Phoenix Flames Studio V2.0.10.4 · Live 1.22 Visible Progress V1.2';
 const key='pf-unified-projects-v1';let db={projects:[],events:[],active:null};let error='',head=null;try{head=localStorage.getItem(key);const v=JSON.parse(head);if(v&&Array.isArray(v.projects)&&Array.isArray(v.events))db=v}catch(e){error=e.message}let filter='',eventFilter='',projectScope='active',working=false,bound=null,sortMode='recent';const clone=x=>JSON.parse(JSON.stringify(x));const id=()=>crypto.randomUUID?.()||String(Date.now())+Math.random();
 function persist(next){if(localStorage.getItem(key)!==head)throw Error('Projektverwaltung wurde in einem anderen Fenster geändert. Bitte neu laden; aktueller Schnitt bleibt erhalten.');const raw=JSON.stringify(next);localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('Lokale Projektsicherung nicht bestätigt.');head=raw;db=next}function current(){return clone(projectData())}function capture(next){const data=current();validateProject(data);let p=next.projects.find(p=>p.id===bound);if(p?.deletedAt)throw Error('Gelöschtes Projekt kann nicht überschrieben werden.');if(!p){p={id:id(),event:'',favorite:false,versions:[]};next.projects.push(p);next.active=p.id}p.snapshot=data;p.name=data.name;p.updated=Date.now();try{const c=d.getElementById('canvas');if(c&&media.some(m=>m.url)&&segments.length){const thumb=d.createElement('canvas');thumb.width=320;thumb.height=180;const g=thumb.getContext('2d');const k=Math.min(320/c.width,180/c.height);g.drawImage(c,(320-c.width*k)/2,(180-c.height*k)/2,c.width*k,c.height*k);p.thumbnail=thumb.toDataURL('image/jpeg',.65)}}catch{}return p}
 function save(checkpoint=false,label=null){if(busy||playing||sourceImport||pf2214RestoreGate.held)throw Error('Laufenden Vorgang zuerst beenden.');const next=clone(db),p=capture(next);if(checkpoint){const v={id:id(),time:Date.now(),snapshot:clone(p.snapshot)};if(label!==null)v.label=versionLabel19(label);p.versions.push(v);}persist(next);bound=p.id;return p}
@@ -7310,7 +7311,7 @@ transferAssign:(hash,cloud,event)=>{
  persist(next);render();
 }};})();</script><style id="pf203DiagnosticsCSS">#pf203Diagnostics{width:min(920px,94vw);max-height:88dvh;overflow:auto;background:var(--f-bg,#141518);color:inherit;border:1px solid var(--f-accent,#D8AA55);border-radius:16px;padding:20px}#pf203Diagnostics::backdrop{background:#000b}#pf203Diagnostics header{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px}#pf203Diagnostics[open]{display:block}#pf203Diagnostics:not([open]){display:none!important}</style><script id="pf203DiagnosticsJS">(()=>{'use strict';const d=document,nav=d.getElementById('fNav');if(!nav)return;const labs=['pfHybrid07Lab','pf08Lab'].map(id=>d.getElementById(id)).filter(Boolean);if(!labs.length)return;const panel=d.createElement('dialog');panel.id='pf203Diagnostics';panel.setAttribute('aria-label','Systemdiagnose');const header=d.createElement('header'),title=d.createElement('h2'),close=d.createElement('button');title.textContent='Systemdiagnose';close.type='button';close.textContent='Schließen';close.onclick=()=>panel.close();header.append(title,close);const note=d.createElement('p');note.textContent='Lokale Testlabore · keine echten Cloud-Übertragungen';panel.append(header,note);d.body.append(panel);for(const lab of labs)panel.append(lab);const b=d.createElement('button');b.type='button';b.textContent='⚙ Systemdiagnose';b.setAttribute('aria-label','Systemdiagnose öffnen');b.onclick=()=>{if(!panel.open)panel.showModal()};nav.append(b);panel.addEventListener('close',()=>b.focus());})();</script><script id="pfLiveDeployment">(()=>{
 'use strict';
-const version='2.0.10.4-live.21', revision=23, schema=1;
+const version='2.0.10.4-live.22', revision=24, schema=1;
 const d=document, nav=d.getElementById('fNav');
 if(!nav)return;
 const button=d.createElement('button'); button.type='button';button.textContent='↻ Studio-Updates';nav.append(button);
@@ -8229,6 +8230,109 @@ if(bar){
  }
  const refreshOverview=()=>{overviewDirty=true;refresh()};watch(q('preciseTime'),refresh);watch(q('duration'),refreshOverview);watch(q('timeline'),refreshOverview,{childList:true});watch(q('markerList'),refreshOverview);watch(q('seekExact'),refresh,{attributes:true,attributeFilter:['disabled']});refresh();
 }
+})();
+</script>
+<style id="pfVisibleProgress12CSS">
+#pfVP12Quick,#pfVP12Goal,#pfVP12MarkerEntry{border:1px solid #ffffff25;border-radius:9px;padding:8px;margin:6px 0;min-width:0;background:#ffffff03}
+#pfVP12Quick summary{cursor:pointer;min-height:34px;font-weight:650;overflow-wrap:anywhere;line-height:1.35}
+#pfVP12Quick summary::marker{color:#ffb36b}
+#pfVP12QuickBody{display:grid;gap:7px;padding-top:7px}
+#pfVP12ClipFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:5px}
+#pfVP12ClipFacts>div{padding:7px;border-radius:6px;background:#ffffff06;min-width:0;display:grid;gap:2px}
+#pfVP12ClipFacts small{font-size:11px;color:inherit;opacity:.75}
+#pfVP12ClipFacts strong{font-variant-numeric:tabular-nums;font-size:12px;overflow-wrap:anywhere}
+#pfVP12SourceTrack{position:relative;height:19px;border:1px solid #ffffff25;border-radius:4px;background:#ffffff12;overflow:hidden}
+#pfVP12SourceUsed{position:absolute;height:100%;top:0;background:#b98a4f}
+#pfVP12SourceHead{position:absolute;height:100%;width:2px;top:0;background:#ff604e;transform:translateX(-1px)}
+#pfVP12SourceLabel,#pfVP12TrimHint,#pfVP12MarkerStatus{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+#pfVP12QuickBody[hidden],#pfVP12SourceHead[hidden],#pfVP12SourceUsed[hidden],#pfVP12MarkerStatus:empty{display:none!important}
+.pfVP12Row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.pfVP12Row button{min-height:34px;padding:6px 9px!important;white-space:normal!important;min-width:0}
+.pfVP12Row input{min-width:0;flex:1 1 130px;box-sizing:border-box}
+.pfVP12Row label{margin:0;font-size:12px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#pfVP12GoalTarget{width:88px;flex:0 0 88px;padding:6px;min-height:34px;box-sizing:border-box}
+#pfVP12GoalText{font-size:12px;flex:1 1 140px;font-variant-numeric:tabular-nums}
+#pfVP12GoalBar{display:block;width:100%;height:8px;margin-top:8px;accent-color:#e4a95c}
+#pfVP12MarkerName{min-height:36px;padding:7px 10px;background:rgba(0,0,0,.24);color:inherit;border:1px solid #ffffff36;border-radius:8px}
+#pfVP12MarkerName:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
+#pfVP12MarkerEntry label{font-size:12px;font-weight:650;margin-bottom:5px;display:block}
+@media(max-width:850px){
+ #pfVP12Quick summary{min-height:44px;display:list-item;padding:6px 0;box-sizing:border-box}
+ #pfVP12Quick .pfVP12Row button{min-height:44px;flex:1 1 100px;font-size:12px}
+ #pfVP12MarkerEntry input,#pfVP12MarkerEntry button,#pfVP12GoalTarget{min-height:44px}
+ #pfVP12ClipFacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pfVP12GoalText{flex:1 1 100%;font-size:12px}
+}
+</style>
+<script id="pfVisibleProgress12JS">
+(()=>{'use strict';
+const d=document,q=id=>d.getElementById(id),bar=q('pfVPTimeline');
+if(!bar||!window.pfVP12PrecisionOpen)return;
+const E=(tag,text,id)=>{const a=d.createElement(tag);if(text!=null)a.textContent=text;if(id)a.id=id;return a};
+const B=(text,id,fn)=>{const b=E('button',text,id);b.type='button';b.className='secondary';b.onclick=fn;return b};
+const row=()=>{const el=E('div');el.className='pfVP12Row';return el};
+const put=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+const fmt=v=>Number.isFinite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' s':'–';
+const locked=()=>busy||playing||restoring||!!sourceImport||pf2214RestoreGate.held||!!window.pf194Tracking?.status().working;
+function selected(){const x=pf2241Resolve(pf2241Target);return x?.kind==='main'&&pf2243Selected(segments[x.i])?{clip:segments[x.i],index:x.i}:null}
+const quick=E('details',null,'pfVP12Quick'),summary=E('summary',null,'pfVP12Context'),body=E('div',null,'pfVP12QuickBody');
+quick.open=!matchMedia('(max-width:850px)').matches;quick.append(summary,body);bar.after(quick);
+const facts=E('div',null,'pfVP12ClipFacts');
+const fact=(name,id)=>{const cell=E('div'),val=E('strong',null,id);cell.append(E('small',name),val);facts.append(cell);return val};
+const rangeFact=fact('Quellbereich','pfVP12SourceRange'),projectFact=fact('Projektposition','pfVP12ProjectRange'),lengthFact=fact('Schnittlänge','pfVP12ClipDuration'),tempoFact=fact('Clip-Tempo / Originalton','pfVP12ClipTempo');
+const track=E('div',null,'pfVP12SourceTrack'),used=E('span',null,'pfVP12SourceUsed'),head=E('span',null,'pfVP12SourceHead'),sourceLabel=E('small',null,'pfVP12SourceLabel');track.setAttribute('aria-hidden','true');track.append(used,head);
+const trimHint=E('small',null,'pfVP12TrimHint'),actions=row(),speeds=row();
+function open(mode,rate){if(locked()||!selected())return;try{if(!window.pfVP12PrecisionOpen(mode,rate))put(trimHint,'Präzisionsdialog momentan nicht verfügbar.')}catch(e){put(trimHint,e.message)}}
+const start=B('Anfang hier','pfVP12TrimStart',()=>open('trimStart')),end=B('Ende hier','pfVP12TrimEnd',()=>open('trimEnd')),range=B('Quellbereich','pfVP12Range',()=>open('range')),split=B('Unterteilen','pfVP12Split',()=>open('split'));
+start.title='Anfang des gewählten V1-Clips am Abspielkopf kürzen – mit Bestätigung';end.title='Ende des gewählten V1-Clips am Abspielkopf kürzen – mit Bestätigung';
+actions.append(start,end,range,split);
+const speedButtons=[['0,5×',.5],['1×',1],['2×',2]].map(([label,v],i)=>{const b=B(label,'pfVP12Speed'+i,()=>open('rate',v));b.title='Clip-Tempo '+label+' – mit Bestätigung';return b});
+speeds.append(E('small','Tempo:'),...speedButtons,B('Frei einstellen','pfVP12SpeedCustom',()=>open('rate')));
+body.append(facts,track,sourceLabel,trimHint,actions,speeds);
+const goal=E('section',null,'pfVP12Goal'),goalRow=row(),goalLabel=E('label','Schnittziel (s) '),goalInput=E('input',null,'pfVP12GoalTarget'),goalText=E('span',null,'pfVP12GoalText'),goalBar=E('progress',null,'pfVP12GoalBar');
+goalInput.type='number';goalInput.min='1';goalInput.max='600';goalInput.step='any';goalInput.inputMode='decimal';goalInput.value=String(Number(q('length')?.value)||20);goalInput.setAttribute('aria-label','Schnittziel in Sekunden (nur Planung)');goalLabel.append(goalInput);goalBar.setAttribute('aria-label','Schnittlänge im Verhältnis zum Ziel');goalRow.append(goalLabel,goalText);goal.append(goalRow,goalBar);goal.title='Nur Planung: ändert weder Schnitt noch Autoschnitt-Einstellungen.';quick.after(goal);
+const entry=E('section',null,'pfVP12MarkerEntry'),markerLabel=E('label','Zeitmarke am Abspielkopf'),markerRow=row(),markerName=E('input',null,'pfVP12MarkerName'),markerStatus=E('p',null,'pfVP12MarkerStatus');
+markerLabel.htmlFor=markerName.id;markerName.type='text';markerName.maxLength=80;markerName.placeholder='z. B. Feuerfinale';markerStatus.setAttribute('role','status');
+const add=B('Marke setzen','pfVP12MarkerAdd',()=>{
+ if(locked()||!segments.length||reelMarkers.length>=100||q('addMarker')?.disabled)return;
+ const old=q('markerName'),original=old.value,prior=reelMarkers.length;old.value=markerName.value.trim();q('addMarker').click();old.value=original;
+ if(reelMarkers.length===prior+1){put(markerStatus,'Gesetzt: '+reelMarkers.at(-1).name+' · '+preciseTime(playhead));markerName.value=''}else put(markerStatus,'Markierung konnte nicht gesetzt werden.');
+ refresh();
+});
+markerName.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!add.disabled)add.click()}});
+markerRow.append(markerName,add);entry.append(markerLabel,markerRow,markerStatus);goal.after(entry);
+function refreshGoal(total){
+ const target=goalInput.valueAsNumber,ok=Number.isFinite(target)&&goalInput.checkValidity()&&target>=1&&target<=600;goalBar.hidden=!ok;
+ if(!ok){put(goalText,'Gültiges Planungsziel eingeben (1–600 s).');return}
+ goalBar.max=target;goalBar.value=Math.min(total,target);
+ const delta=total-target;put(goalText,'Aktuell '+fmt(total)+' · '+(Math.abs(delta)<.05?'Ziel erreicht (±0,05 s)':delta>0?fmt(delta)+' über Ziel':fmt(-delta)+' bis Ziel'));
+}
+goalInput.addEventListener('input',()=>refreshGoal(totalDuration()));goalInput.addEventListener('change',()=>refreshGoal(totalDuration()));
+function refresh(){
+ const total=totalDuration(),block=locked(),sel=selected();
+ refreshGoal(total);add.disabled=block||!segments.length||reelMarkers.length>=100||!!q('addMarker')?.disabled;
+ if(!sel){put(summary,'Clip-Schnellbearbeitung · V1-Clip auswählen');body.hidden=true;return}
+ const {clip:c,index:i}=sel,a=mediaFor(c.assetId),offset=clipOffset(i),speed=segmentSpeed(c),length=(c.end-c.start)/speed;
+ put(summary,'Clip '+(i+1)+' · '+(a?.name||'Original fehlt')+' · '+fmt(length));body.hidden=false;
+ put(rangeFact,preciseTime(c.start)+' – '+preciseTime(c.end));put(projectFact,preciseTime(offset)+' – '+preciseTime(offset+length));put(lengthFact,fmt(length));put(tempoFact,(c.rate??1).toLocaleString('de-DE')+'× / '+Math.round((c.volume??1)*100)+' %');
+ const valid=!!a?.url&&Number.isFinite(a.duration)&&a.duration>0;
+ used.hidden=!valid;head.hidden=true;
+ if(valid){used.style.left=(100*c.start/a.duration)+'%';used.style.width=(100*(c.end-c.start)/a.duration)+'%';put(sourceLabel,'Original '+fmt(a.duration)+' · Vorlauf '+fmt(c.start)+' · Nachlauf '+fmt(Math.max(0,a.duration-c.end)));
+ if(playhead>=offset&&playhead<=offset+length){head.hidden=false;head.style.left=(100*Math.min(c.end,c.start+(playhead-offset)*speed)/a.duration)+'%'}}
+ else put(sourceLabel,'Original nicht verfügbar. Bitte erneut zuordnen.');
+ const state={start:c.start,end:c.end,duration:a?.duration,offset,speed,rate:c.rate??1,at:playhead,count:segments.length};
+ function feasible(mode){try{return pf2220PlanEdit(state,mode,NaN,NaN).changed}catch{return false}}
+ const disabled=block||!valid||!pf2243Owns(c);
+ start.disabled=disabled||!feasible('trimStart');end.disabled=disabled||!feasible('trimEnd');
+ range.disabled=disabled;split.disabled=disabled||segments.length>=3000||c.end-c.start<.2-1e-8;
+ speedButtons.forEach(b=>b.disabled=disabled);q('pfVP12SpeedCustom').disabled=disabled;
+ put(trimHint,disabled?'Bearbeitung momentan nicht verfügbar.':start.disabled&&end.disabled?'Abspielkopf innerhalb des gewählten Clips positionieren.':'Änderungen werden im Präzisionsdialog geprüft und bestätigt. Zusatzspuren lassen sich optional mitverschieben.');
+}
+let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()})};
+for(const name of ['pf67selection','pf67tracklist'])d.addEventListener(name,schedule);
+for(const id of ['timeline','duration','preciseTime','clipFields','markerList','play']){const el=q(id);if(el)new MutationObserver(schedule).observe(el,{childList:true,subtree:true,characterData:true})}
+for(const id of ['seekExact','addMarker','undo']){const el=q(id);if(el)new MutationObserver(schedule).observe(el,{attributes:true,attributeFilter:['disabled']})}
+quick.addEventListener('toggle',schedule);refresh();
 })();
 </script>
 </body></html>
