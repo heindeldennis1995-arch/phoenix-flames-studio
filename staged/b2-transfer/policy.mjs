@@ -13,8 +13,8 @@ export function capacity(state){
  return Math.max(0,MAX_ACCOUNT-state.baselineBytes-state.reservedBytes);
 }
 // All buckets, all file versions, unfinished parts. Fail closed on incomplete scans.
-export async function scanAccount(call,accountId,{maxCalls=100}={}){
- let calls=0,total=0;const checked=async(op,p)=>{if(++calls>maxCalls)throw Error('scan_limit');const r=await call(op,p);if(!r||typeof r!=='object')throw Error('invalid_response');return r};
+export async function scanAccount(call,accountId,{maxCalls=100,listParts=(p,_bucketId)=>call('b2_list_parts',p)}={}){
+ let calls=0,total=0;const checked=async(op,p,bucketId)=>{if(++calls>maxCalls)throw Error('scan_limit');const r=await (op==='b2_list_parts'?listParts(p,bucketId):call(op,p));if(!r||typeof r!=='object')throw Error('invalid_response');return r};
  const add=n=>{if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(total+n))throw Error('invalid_size');total+=n};
  const id=s=>typeof s==='string'&&s.length>0&&s.length<=1024;
  const buckets=await checked('b2_list_buckets',{accountId});if(!Array.isArray(buckets.buckets))throw Error('invalid_buckets');
@@ -29,7 +29,7 @@ export async function scanAccount(call,accountId,{maxCalls=100}={}){
   cursor={};seen=new Set();const pending=new Set();
   while(true){const r=await checked('b2_list_unfinished_large_files',{bucketId:b.bucketId,maxFileCount:100,...cursor});if(!Array.isArray(r.files))throw Error('invalid_pending');
    for(const f of r.files){if(f.bucketId!==b.bucketId||!id(f.fileId)||pending.has(f.fileId)||(fileIds.has(f.fileId)&&!starts.has(f.fileId)))throw Error('invalid_pending');pending.add(f.fileId);let p={},pseen=new Set(),numbers=new Set();
-    while(true){const r=await checked('b2_list_parts',{fileId:f.fileId,maxPartCount:1000,...p});if(!Array.isArray(r.parts))throw Error('invalid_parts');for(const z of r.parts){if(z.fileId!==f.fileId||!Number.isInteger(z.partNumber)||z.partNumber<1||numbers.has(z.partNumber))throw Error('invalid_part');numbers.add(z.partNumber);add(z.contentLength)}if(r.nextPartNumber===null)break;if(!Number.isInteger(r.nextPartNumber)||r.nextPartNumber<1||pseen.has(r.nextPartNumber))throw Error('invalid_cursor');pseen.add(r.nextPartNumber);p={startPartNumber:r.nextPartNumber};}
+    while(true){const r=await checked('b2_list_parts',{fileId:f.fileId,maxPartCount:1000,...p},b.bucketId);if(!Array.isArray(r.parts))throw Error('invalid_parts');for(const z of r.parts){if(z.fileId!==f.fileId||!Number.isInteger(z.partNumber)||z.partNumber<1||numbers.has(z.partNumber))throw Error('invalid_part');numbers.add(z.partNumber);add(z.contentLength)}if(r.nextPartNumber===null)break;if(!Number.isInteger(r.nextPartNumber)||r.nextPartNumber<1||pseen.has(r.nextPartNumber))throw Error('invalid_cursor');pseen.add(r.nextPartNumber);p={startPartNumber:r.nextPartNumber};}
    }
    if(r.nextFileId===null)break;if(!id(r.nextFileId)||seen.has(r.nextFileId))throw Error('invalid_cursor');seen.add(r.nextFileId);cursor={startFileId:r.nextFileId};
   }
