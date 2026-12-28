@@ -47,3 +47,16 @@ test('diagnostic token fails closed if absent, incorrect, short, supplied in bod
  const before='2026-12-28T08:00:00Z',after='2026-12-30T08:00:00Z';
  for(const [h,opts] of [[build('',before),{headers:{'x-pf-audit-token':token}}],[build(token,before),{headers:{'x-pf-audit-token':token+'x'}}],[build('short',before),{headers:{'x-pf-audit-token':'short'}}],[build(token,before),{body:JSON.stringify({token})}],[build(token,after),{headers:{'x-pf-audit-token':token}}]]){const r=await h(new Request('https://test.local',{method:'POST',...opts}));assert.equal(r.status,403)}assert.equal(calls,0);
 });
+test('live diagnostic attributes provider authorization refusal to the correct key without leaking provider message',async()=>{
+ for(const bad of ['audit','writer']){
+  const f=fixture(),base=f.args.fetcher,env={SUPABASE_SERVICE_ROLE_KEY:'service',B2_AUDIT_KEY_ID:'audit',B2_AUDIT_APPLICATION_KEY:'secret',B2_KEY_ID:'write',B2_APPLICATION_KEY:'secret'};
+  const h=makeAuditHandler({env:k=>env[k],fetcher:async(url,init)=>url.includes('authorize_account')&&init.headers.Authorization==='Basic '+btoa((bad==='audit'?'audit':'write')+':secret')?Response.json({code:'unauthorized',message:'private key and file data'}, {status:401}):base(url,init)});
+  const res=await h(new Request('https://test.local',{method:'POST',headers:{authorization:'Bearer service'}}));assert.equal(res.status,502);const j=await res.json();assert.equal(j.providerStep,bad+'_authorize');assert.equal(j.providerStatus,401);assert.equal(j.providerCode,'unauthorized');assert(!JSON.stringify(j).includes('private key'));assert.equal(j.allocatableBytes,0);
+ }
+});
+test('diagnostic reports safe provider operation and status but suppresses unknown response codes',async()=>{
+ const f=fixture(),env={SUPABASE_SERVICE_ROLE_KEY:'service',B2_AUDIT_KEY_ID:'audit',B2_AUDIT_APPLICATION_KEY:'secret',B2_KEY_ID:'write',B2_APPLICATION_KEY:'secret'};
+ const h=makeAuditHandler({env:k=>env[k],fetcher:async(url,init)=>url.endsWith('b2_list_file_versions')?Response.json({code:'private-secret',message:'file metadata'}, {status:400}):f.args.fetcher(url,init)});
+ const j=await (await h(new Request('https://test.local',{method:'POST',headers:{authorization:'Bearer service'}}))).json();
+ assert.equal(j.providerStep,'b2_list_file_versions');assert.equal(j.providerStatus,400);assert.equal(j.providerCode,'unclassified');assert(!JSON.stringify(j).includes('private-secret'));assert.equal(j.accountScopeVerified,false);
+});
