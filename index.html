@@ -7220,7 +7220,7 @@ let popup=null,raf=0;function mirror(){if(!popup||popup.closed){popup=null;raf=0
 const old=d.querySelector('.pf-brand-nav');if(old){const menu=d.createElement('details');menu.id='fLegacyLinks';menu.innerHTML='<summary>Weitere Bereiche</summary>';for(const a of old.querySelectorAll('a')){if(/Projekt Review|Project Review|Website/i.test(a.textContent)){const b=d.createElement('button');b.type='button';b.textContent=a.textContent.trim();b.onclick=()=>a.click();menu.append(b)}}q('fNav')?.append(menu)}const w=d.querySelector('.workspace');const key='pf-recovery-panels';if(w){try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&typeof saved.left==='boolean'&&typeof saved.right==='boolean')window.pf206Panels?.set(saved.left,saved.right)}catch{}new MutationObserver(()=>{try{localStorage.setItem(key,JSON.stringify({left:!w.classList.contains('pf16-hide-left'),right:!w.classList.contains('pf16-hide-right')}))}catch{}resize()}).observe(w,{attributes:true,attributeFilter:['class']});}const audio=q('pf67audio');if(audio){const dest=d.createElement('details');dest.innerHTML='<summary>Audio-Inspektor · J-/L-Cut</summary>';editor?.prepend(dest);if(editor)dest.append(audio);const b=d.createElement('button');b.type='button';b.textContent='J-/L-Cut';b.onclick=()=>{window.pf206Panels?.set(!w.classList.contains('pf16-hide-left'),true);dest.open=true;audio.open=true;dest.scrollIntoView({block:'nearest'})};d.querySelector('.pf181bar')?.append(b)}window.pfPreview11={fit,resize};})();</script><style id="pfUnifiedCSS">#fHome .uHero,#uCloudManager .uHero{padding:24px;background:linear-gradient(120deg,var(--f-panel),#30271a);border-radius:var(--f-radius)}#uCloudManager .uHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px}#uCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.uCard{background:var(--f-panel);border-radius:16px;overflow:hidden;padding:14px;min-width:0}.uVisual{aspect-ratio:16/9;background:radial-gradient(ellipse at center,#594326,#101114 75%);display:grid;place-content:center;text-align:center;gap:8px;color:var(--f-accent)}.uVisual{position:relative;overflow:hidden}.uVisual img{position:absolute;inset:0}.uVisual small{position:relative;z-index:1;background:#141518cc;padding:4px 8px;border-radius:6px;align-self:end}.uVisual span{font-size:32px}.uActions{display:flex;gap:8px;flex-wrap:wrap}.uCard h3{margin:12px 0 4px}.uCard p{margin:4px 0}.uCard details{margin-top:10px}#uStatus{color:var(--f-accent)}#uSearch{max-width:320px}.uCard label{display:grid;gap:4px;margin-top:12px}.uCard select{width:100%;min-width:0}.uMediaRef{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid #ffffff15;overflow-wrap:anywhere}.uEventCard{min-height:54px;text-align:left}.uEventCard[aria-pressed=true]{border-color:var(--f-accent);color:var(--f-accent)}#uCards{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1250px){#uCards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#uCards{grid-template-columns:minmax(0,1fr)}#uSearch{max-width:100%}.uActions button,.uActions select{min-height:44px}}.pf181bar{position:sticky!important;top:0;z-index:5;background:var(--f-panel,#23252B)}@media(min-width:1100px){body.pfFoundation #fStage{height:clamp(160px,36dvh,560px)}} 
 #uCloudManager{grid-column:1/-1;min-width:0;padding:16px;background:var(--f-bg);border-radius:var(--f-radius);margin-bottom:16px}#uCloudManager button{min-height:40px}#uCloudManager .primary{background:var(--f-accent);color:#141518}.uHomeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:16px}.uHomeGrid h2{margin:8px 0}.uHomeGrid button{margin:4px 0}.uHomeGrid p{overflow-wrap:anywhere}
 .uCompactProjects{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}.uCompactProjects h2{flex:1 1 160px;margin:0!important}.uCompactProjects .uActions{display:flex!important;flex:1 1 220px;align-items:center;gap:8px}.uCompactProjects input{min-width:100px!important;width:auto!important;flex:1}.uCompactProjects>button{width:auto!important;flex:0 0 auto}.uCompactProjects details{flex:0 0 auto}.uCompactProjects select{max-width:180px}.uCompactProjects summary{cursor:pointer}
-</style><script id="pfUnifiedJS">(()=>{'use strict';const d=document,q=x=>d.getElementById(x),home=q('fHome');if(!home)return;document.documentElement.dataset.pfStudioVersion='2.0.10.4-live.22';d.title='Phoenix Flames Studio V2.0.10.4 · Live 1.22 Visible Progress V1.2';
+</style><script id="pfUnifiedJS">(()=>{'use strict';const d=document,q=x=>d.getElementById(x),home=q('fHome');if(!home)return;document.documentElement.dataset.pfStudioVersion='2.0.10.4-live.23';d.title='Phoenix Flames Studio V2.0.10.4 · Live 1.23 Visible Progress V1.3';
 const key='pf-unified-projects-v1';let db={projects:[],events:[],active:null};let error='',head=null;try{head=localStorage.getItem(key);const v=JSON.parse(head);if(v&&Array.isArray(v.projects)&&Array.isArray(v.events))db=v}catch(e){error=e.message}let filter='',eventFilter='',projectScope='active',working=false,bound=null,sortMode='recent';const clone=x=>JSON.parse(JSON.stringify(x));const id=()=>crypto.randomUUID?.()||String(Date.now())+Math.random();
 function persist(next){if(localStorage.getItem(key)!==head)throw Error('Projektverwaltung wurde in einem anderen Fenster geändert. Bitte neu laden; aktueller Schnitt bleibt erhalten.');const raw=JSON.stringify(next);localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('Lokale Projektsicherung nicht bestätigt.');head=raw;db=next}function current(){return clone(projectData())}function capture(next){const data=current();validateProject(data);let p=next.projects.find(p=>p.id===bound);if(p?.deletedAt)throw Error('Gelöschtes Projekt kann nicht überschrieben werden.');if(!p){p={id:id(),event:'',favorite:false,versions:[]};next.projects.push(p);next.active=p.id}p.snapshot=data;p.name=data.name;p.updated=Date.now();try{const c=d.getElementById('canvas');if(c&&media.some(m=>m.url)&&segments.length){const thumb=d.createElement('canvas');thumb.width=320;thumb.height=180;const g=thumb.getContext('2d');const k=Math.min(320/c.width,180/c.height);g.drawImage(c,(320-c.width*k)/2,(180-c.height*k)/2,c.width*k,c.height*k);p.thumbnail=thumb.toDataURL('image/jpeg',.65)}}catch{}return p}
 function save(checkpoint=false,label=null){if(busy||playing||sourceImport||pf2214RestoreGate.held)throw Error('Laufenden Vorgang zuerst beenden.');const next=clone(db),p=capture(next);if(checkpoint){const v={id:id(),time:Date.now(),snapshot:clone(p.snapshot)};if(label!==null)v.label=versionLabel19(label);p.versions.push(v);}persist(next);bound=p.id;return p}
@@ -7311,7 +7311,7 @@ transferAssign:(hash,cloud,event)=>{
  persist(next);render();
 }};})();</script><style id="pf203DiagnosticsCSS">#pf203Diagnostics{width:min(920px,94vw);max-height:88dvh;overflow:auto;background:var(--f-bg,#141518);color:inherit;border:1px solid var(--f-accent,#D8AA55);border-radius:16px;padding:20px}#pf203Diagnostics::backdrop{background:#000b}#pf203Diagnostics header{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px}#pf203Diagnostics[open]{display:block}#pf203Diagnostics:not([open]){display:none!important}</style><script id="pf203DiagnosticsJS">(()=>{'use strict';const d=document,nav=d.getElementById('fNav');if(!nav)return;const labs=['pfHybrid07Lab','pf08Lab'].map(id=>d.getElementById(id)).filter(Boolean);if(!labs.length)return;const panel=d.createElement('dialog');panel.id='pf203Diagnostics';panel.setAttribute('aria-label','Systemdiagnose');const header=d.createElement('header'),title=d.createElement('h2'),close=d.createElement('button');title.textContent='Systemdiagnose';close.type='button';close.textContent='Schließen';close.onclick=()=>panel.close();header.append(title,close);const note=d.createElement('p');note.textContent='Lokale Testlabore · keine echten Cloud-Übertragungen';panel.append(header,note);d.body.append(panel);for(const lab of labs)panel.append(lab);const b=d.createElement('button');b.type='button';b.textContent='⚙ Systemdiagnose';b.setAttribute('aria-label','Systemdiagnose öffnen');b.onclick=()=>{if(!panel.open)panel.showModal()};nav.append(b);panel.addEventListener('close',()=>b.focus());})();</script><script id="pfLiveDeployment">(()=>{
 'use strict';
-const version='2.0.10.4-live.22', revision=24, schema=1;
+const version='2.0.10.4-live.23', revision=25, schema=1;
 const d=document, nav=d.getElementById('fNav');
 if(!nav)return;
 const button=d.createElement('button'); button.type='button';button.textContent='↻ Studio-Updates';nav.append(button);
@@ -8333,6 +8333,101 @@ for(const name of ['pf67selection','pf67tracklist'])d.addEventListener(name,sche
 for(const id of ['timeline','duration','preciseTime','clipFields','markerList','play']){const el=q(id);if(el)new MutationObserver(schedule).observe(el,{childList:true,subtree:true,characterData:true})}
 for(const id of ['seekExact','addMarker','undo']){const el=q(id);if(el)new MutationObserver(schedule).observe(el,{attributes:true,attributeFilter:['disabled']})}
 quick.addEventListener('toggle',schedule);refresh();
+})();
+</script>
+<style id="pfVisibleProgress13CSS">
+#pfVP13List{border:1px solid #ffffff25;border-radius:9px;padding:8px;margin:6px 0;min-width:0;background:#ffffff03}
+#pfVP13List summary{cursor:pointer;font-size:13px;font-weight:650;min-height:32px;align-content:center}
+#pfVP13ListBody{display:grid;gap:7px;min-width:0}
+#pfVP13Filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#pfVP13Filters label{display:grid;gap:4px;font-size:11px;min-width:0;margin:0}
+#pfVP13Filters input,#pfVP13Filters select{width:100%;min-width:0;box-sizing:border-box;min-height:36px;margin:0}
+#pfVP13SearchLabel{grid-column:1/-1}
+#pfVP13Search{padding:7px 10px;background:rgba(0,0,0,.24);color:inherit;border:1px solid #ffffff36;border-radius:8px}
+#pfVP13Pager[hidden],#pfVP13Notice:empty{display:none!important}
+#pfVP13Rows{display:grid;gap:4px;max-height:300px;overflow:auto;overscroll-behavior:contain}
+#pfVP13Rows button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;text-align:left;gap:6px;width:100%;min-width:0;padding:7px!important;white-space:normal!important;margin:0;min-height:45px}
+#pfVP13Rows button[aria-current=true]{border-color:#e4a95c;background:#53402b;color:#ffe1b7}
+#pfVP13Rows button span{min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
+#pfVP13Rows small{font-size:10px;font-weight:400;line-height:1.35;color:inherit;opacity:.8}
+#pfVP13Rows strong{font-size:12px;line-height:1.35}
+#pfVP13Rows .pfVP13Length{font-variant-numeric:tabular-nums;font-size:11px}
+#pfVP13Pager,#pfVP13History,#pfVP13Actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pfVP13Pager span{flex:1;text-align:center;font-size:11px}
+#pfVP13Pager button,#pfVP13History button,#pfVP13Actions button{min-height:36px;padding:6px 9px!important;white-space:normal!important;min-width:0}
+#pfVP13History button,#pfVP13Actions button{flex:1 1 125px}
+#pfVP13Summary,#pfVP13Notice{font-size:11px;line-height:1.45;overflow-wrap:anywhere;margin:0}
+@media(max-width:850px){#pfVP13List summary,#pfVP13Filters input,#pfVP13Filters select,#pfVP13Pager button,#pfVP13History button,#pfVP13Actions button{min-height:44px}#pfVP13Rows{max-height:240px}}
+</style>
+<script id="pfVisibleProgress13JS">
+(()=>{'use strict';
+const d=document,q=id=>d.getElementById(id),anchor=q('pfVP12MarkerEntry'),clipBody=q('pfVP12QuickBody');
+if(!anchor||!clipBody||!window.pf67JumpClip||!window.pfVP12PrecisionOpen)return;
+const E=(tag,text,id)=>{const a=d.createElement(tag);if(text!=null)a.textContent=text;if(id)a.id=id;return a};
+const B=(text,id,fn)=>{const a=E('button',text,id);a.type='button';a.className='secondary';a.addEventListener('click',fn);return a};
+const put=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+const norm=x=>String(x??'').toLocaleLowerCase('de-DE');
+const fmt=x=>Number(x).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' s';
+const locked=()=>busy||playing||restoring||!!sourceImport||pf2214RestoreGate.held||!!window.pf194Tracking?.status().working||!!d.querySelector('dialog[open]');
+const selection=()=>{const x=pf2241Resolve(pf2241Target);return x?.kind==='main'&&pf2243Selected(segments[x.i])?{clip:segments[x.i],index:x.i,resolved:x}:null};
+function validSplit(s){if(!s||locked()||!pf2243Owns(s.clip)||!pf2241Available(s.resolved,'split')||segments.length>=3000||!mediaFor(s.clip.assetId)?.url)return false;
+ const found=locate(playhead),dt=found?.local*segmentSpeed(s.clip);return found?.clip.id===s.clip.id&&Number.isFinite(dt)&&dt>=.1&&s.clip.end-s.clip.start-dt>=.1}
+function validSlip(s){const a=s&&mediaFor(s.clip.assetId);return !!s&&!locked()&&pf2243Owns(s.clip)&&!!a?.url&&Number.isFinite(a.duration)&&a.duration-(s.clip.end-s.clip.start)>1e-8}
+const actions=E('div',null,'pfVP13Actions');
+const cut=B('Hier teilen','pfVP13Cut',()=>{const s=selection();if(validSplit(s))pf2241Dispatch('split','main-clip:'+s.clip.id);schedule()});
+cut.title='Gewählten V1-Clip exakt am Abspielkopf teilen; Gesamtlänge bleibt gleich';
+const slip=B('Quelle verschieben','pfVP13Slip',()=>{if(validSlip(selection()))window.pfVP12PrecisionOpen('slip');schedule()});
+slip.title='Anderen Originalbereich bei gleicher Clipdauer auswählen und bestätigen';
+actions.append(cut,slip);clipBody.append(actions);
+const hist=E('div',null,'pfVP13History');
+const historyButton=(id,label,original)=>B(label,id,()=>{const a=q(original);if(!locked()&&a&&!a.disabled)a.click();schedule()});
+const undo=historyButton('pfVP13Undo','↶ Rückgängig','undo'),redo=historyButton('pfVP13Redo','↷ Wiederholen','redo');hist.append(undo,redo);anchor.after(hist);
+const panel=E('details',null,'pfVP13List'),heading=E('summary','Schnittliste · V1','pfVP13Heading'),body=E('div',null,'pfVP13ListBody');
+panel.open=!matchMedia('(max-width:850px)').matches;panel.append(heading,body);hist.after(panel);
+const filters=E('div',null,'pfVP13Filters'), search=E('input',null,'pfVP13Search');search.type='search';search.placeholder='Dateiname oder Clipnummer';search.maxLength=120;
+function label(text,id,input){const x=E('label',text,id);x.append(input);return x}
+function select(id,options){const s=E('select',null,id);for(const [v,t] of options){const o=E('option',t);o.value=v;s.append(o)}return s}
+const sort=select('pfVP13Sort',[['timeline','Timeline'],['short','Kürzeste zuerst'],['long','Längste zuerst']]);
+const filter=select('pfVP13Filter',[['all','Alle Clips'],['same','Gleiche Quelle wie Auswahl'],['short','Unter 1 Sekunde'],['missing','Original fehlt']]);
+filters.append(label('Clips suchen','pfVP13SearchLabel',search),label('Sortierung',null,sort),label('Filter',null,filter));
+const stats=E('p',null,'pfVP13Summary'),list=E('div',null,'pfVP13Rows'),pager=E('div',null,'pfVP13Pager'),pageText=E('span'),notice=E('p',null,'pfVP13Notice');notice.setAttribute('role','status');
+const pageSize=20;let page=0,signature='';
+const prev=B('‹','pfVP13Prev',()=>{page=Math.max(0,page-1);signature='';refresh()});prev.setAttribute('aria-label','Vorherige Ergebnisse');
+const next=B('›','pfVP13Next',()=>{page++;signature='';refresh()});next.setAttribute('aria-label','Weitere Ergebnisse');
+pager.append(prev,pageText,next);body.append(filters,stats,list,pager,notice);
+function reset(){page=0;signature='';refresh()}
+search.addEventListener('input',reset);sort.addEventListener('change',reset);filter.addEventListener('change',reset);
+function items(sel){const assets=new Map(media.map(a=>[a.id,a])),positions=timelinePositions(),query=norm(search.value.trim());
+ let rows=segments.map((c,i)=>({id:c.id,assetId:c.assetId,i,name:assets.get(c.assetId)?.name||'Original fehlt',missing:!assets.get(c.assetId)?.url,start:positions[i].start,length:positions[i].duration}));
+ rows=rows.filter(r=>(!query||norm(r.name).includes(query)||String(r.i+1)===query||norm('Clip '+(r.i+1))===query)&&(filter.value==='all'||filter.value==='same'&&sel?.clip.assetId===r.assetId||filter.value==='short'&&r.length<1||filter.value==='missing'&&r.missing));
+ if(sort.value!=='timeline')rows.sort((a,b)=>(sort.value==='short'?a.length-b.length:b.length-a.length)||a.i-b.i);return rows}
+let previousBlock=null;
+function refresh(actionsOnly=false){
+ const sel=selection(),block=locked();
+ cut.disabled=!validSplit(sel);slip.disabled=!validSlip(sel);undo.disabled=block||!!q('undo')?.disabled;redo.disabled=block||!!q('redo')?.disabled;
+ put(heading,'Schnittliste · V1 · '+segments.length+' Clips');
+ if(!panel.open)return;
+ if(actionsOnly&&block===previousBlock)return;previousBlock=block;
+ const rows=items(sel),sum=rows.reduce((n,r)=>n+r.length,0),pages=Math.max(1,Math.ceil(rows.length/pageSize));page=Math.min(page,pages-1);
+ const display=rows.slice(page*pageSize,(page+1)*pageSize),sig=JSON.stringify([display,rows.length,sum,segments.length,sel?.clip.id,block,page,filter.value]);
+ if(sig===signature)return;signature=sig;
+ put(stats,rows.length+' von '+segments.length+' Clips · '+fmt(sum)+' Trefferlänge');
+ pager.hidden=pages<=1;put(pageText,(page+1)+' / '+pages);prev.disabled=page<=0;next.disabled=page>=pages-1;
+ const focused=d.activeElement?.dataset.pfVP13Id;list.replaceChildren();
+ if(!display.length)list.append(E('small',filter.value==='same'&&!sel?'Zuerst einen V1-Clip auswählen.':'Keine passenden Clips.'));
+ for(const r of display){const b=B('',null,()=>{if(locked()||!segments.some(c=>c.id===r.id))return;if(window.pf67JumpClip(r.id))put(notice,'');else put(notice,'Navigation momentan nicht verfügbar.');schedule()});
+ b.dataset.pfVP13Id=r.id;b.setAttribute('aria-current',String(sel?.clip.id===r.id));b.disabled=block;
+ const num=E('strong',String(r.i+1)),meta=E('span');meta.append(E('strong',r.name),E('small',preciseTime(r.start)+' – '+preciseTime(r.start+r.length)+(r.missing?' · Original fehlt':'')));const len=E('strong',fmt(r.length));len.className='pfVP13Length';b.append(num,meta,len);list.append(b);if(focused===r.id&&!block)b.focus({preventScroll:true});
+ }
+}
+let queued=false,fullRefresh=false;function schedule(actionsOnly=false){fullRefresh=fullRefresh||actionsOnly!==true;if(queued)return;queued=true;requestAnimationFrame(()=>{const full=fullRefresh;queued=false;fullRefresh=false;refresh(!full)})}
+panel.addEventListener('toggle',()=>{signature='';schedule()});
+for(const name of ['pf67selection','pf67tracklist'])d.addEventListener(name,schedule);
+for(const id of ['timeline','duration','clipFields','play','mediaList','pfVP12SourceLabel']){const el=q(id);if(el)new MutationObserver(schedule).observe(el,{childList:true,subtree:true,characterData:true})}
+const time=q('preciseTime');if(time)new MutationObserver(()=>schedule(true)).observe(time,{childList:true,subtree:true,characterData:true});
+for(const id of ['undo','redo','seekExact','splitClip','play']){const el=q(id);if(el)new MutationObserver(schedule).observe(el,{attributes:true,attributeFilter:['disabled']})}
+const dialog=q('pf230Dialog');if(dialog){new MutationObserver(schedule).observe(dialog,{attributes:true,attributeFilter:['open']})}
+refresh();
 })();
 </script>
 </body></html>
