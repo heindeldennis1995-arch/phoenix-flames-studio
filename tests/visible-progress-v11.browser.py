@@ -75,6 +75,7 @@ def run():
     page.evaluate("()=>{for(const a of media){if(!segments.some(c=>c.assetId===a.id))addAsset(a.id)}}")
     page.wait_for_function('segments.length===3&&!busy')
     page.evaluate("document.querySelector('.pf211-mobile-nav [data-tab=edit]').click()")
+    page.locator('#pf16TimelineExtra > summary').click()
     page.wait_for_timeout(600)
     before=page.evaluate('JSON.stringify(segments)')
     page.evaluate("async()=>{await navigatePrecisely(.5);document.getElementById('markerName').value='Opening';document.getElementById('addMarker').click();await navigatePrecisely(2.5);document.getElementById('markerName').value='Feuerfinale';document.getElementById('addMarker').click();await navigatePrecisely(0)}")

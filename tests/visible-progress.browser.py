@@ -51,6 +51,7 @@ def run():
     assert page.locator('#pfVPMediaSearch').evaluate('e=>e.getBoundingClientRect().height>=44')
     print('PASS local filename, available/missing, main-track use, reset and mobile media search')
     page.evaluate("document.querySelector('.pf211-mobile-nav [data-tab=edit]').click()")
+    page.locator('#pf16TimelineExtra > summary').click()
     page.wait_for_timeout(800)
     before=page.evaluate('JSON.stringify(segments)')
     page.evaluate("async()=>{await navigatePrecisely(.5);document.getElementById('addMarker').click();await navigatePrecisely(2.5);document.getElementById('addMarker').click();await navigatePrecisely(0)}")

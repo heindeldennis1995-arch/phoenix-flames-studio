@@ -29,6 +29,7 @@ def run():
     page.wait_for_function('media.length===2&&!busy&&!sourceImport',timeout=30000)
     page.evaluate("()=>{for(const a of media){if(!segments.some(c=>c.assetId===a.id))addAsset(a.id)};document.querySelector('.pf211-mobile-nav [data-tab=edit]').click()}")
     page.wait_for_function('segments.length===2&&!busy')
+    page.locator('#pf16TimelineExtra > summary').click()
     page.evaluate("async()=>{pf2241Select('main-clip:'+segments[0].id);await navigatePrecisely(1)}")
     page.locator('#pfVP12Quick summary').click()
     page.wait_for_function("!document.getElementById('pfVP12TrimStart').disabled&&!document.getElementById('pfVP12TrimEnd').disabled")
